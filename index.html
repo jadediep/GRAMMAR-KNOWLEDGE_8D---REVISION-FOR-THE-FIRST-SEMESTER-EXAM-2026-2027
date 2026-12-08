@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏴‍☠️ THE KNOWLEDGE TREASURE HUNT | Grade 8 Grammar Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    input, textarea { user-select: text; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      background: #0b192c;
+      color: #1e293b;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    h1, h2, h3, .font-display { font-family: var(--font-display); }
+
+    /* 16:9 Stage Container */
+    #app-stage {
+      width: 100vw;
+      height: 100vh;
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 35%, #0284c7 65%, #0369a1 100%);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+    }
+    @media (max-aspect-ratio: 16/9) {
+      #app-stage { max-height: 100vh; max-width: 100vw; }
+    }
+
+    /* Animated Ocean Waves */
+    .ocean-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.18) 0%, transparent 25%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.14) 0%, transparent 30%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 28px);
+      animation: oceanShift 14s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes oceanShift {
+      0% { background-position: 0 0, 0 0, 0 0; }
+      100% { background-position: 80px 40px, -60px 60px, 0 56px; }
+    }
+
+    /* 3D Perspective World Map */
+    .map-viewport {
+      perspective: 1200px;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .map-plane {
+      width: 100%;
+      height: 100%;
+      transform: rotateX(16deg) scale(0.98);
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .tv-mode .map-plane {
+      transform: rotateX(8deg) scale(1.0);
+    }
+
+    /* 3D Island Nodes */
+    .island-node {
+      position: absolute;
+      transform: translate(-50%, -50%) translateZ(20px);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      z-index: 15;
+    }
+    .island-node:hover:not(.locked) {
+      transform: translate(-50%, -56%) translateZ(45px) scale(1.07);
+      z-index: 25;
+    }
+    .island-node.locked {
+      filter: grayscale(0.75) brightness(0.8);
+      cursor: not-allowed;
+    }
+    .island-base {
+      box-shadow: 0 14px 0 #92400e, 0 22px 28px rgba(0,0,0,0.45);
+      border: 4px solid #fef3c7;
+    }
+    .island-node.unlocked .island-base {
+      animation: floatIsland 3.6s ease-in-out infinite;
+    }
+    @keyframes floatIsland {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Explorer Avatar */
+    #explorer-avatar {
+      position: absolute;
+      z-index: 30;
+      transform: translate(-50%, -95%);
+      transition: left 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 10px 8px rgba(0,0,0,0.45));
+    }
+    .avatar-bob {
+      animation: avatarBounce 1.4s ease-in-out infinite;
+    }
+    @keyframes avatarBounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-9px) rotate(3deg); }
+    }
+
+    /* Treasure Chest Glow */
+    .chest-glow {
+      animation: chestPulse 2s infinite;
+    }
+    @keyframes chestPulse {
+      0%, 100% { filter: drop-shadow(0 0 4px #facc15); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 14px #fde047); transform: scale(1.12); }
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.75);
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(1px);
+      animation: driftCloud linear infinite;
+    }
+    @keyframes driftCloud {
+      from { transform: translateX(-180px); }
+      to { transform: translateX(1800px); }
+    }
+
+    /* 3D Arcade Buttons */
+    .btn-3d {
+      transition: transform 0.1s, box-shadow 0.1s;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.28);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.28);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.08); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.55); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(217, 119, 6, 0.85); }
+
+    /* Draggable Word Chips */
+    .word-chip {
+      cursor: grab;
+      transition: all 0.18s ease;
+    }
+    .word-chip:active { cursor: grabbing; transform: scale(0.95); }
+
+    /* TV Mode Larger Fonts */
+    .tv-mode .tv-text-lg { font-size: 1.45rem !important; line-height: 1.9rem !important; }
+    .tv-mode .tv-text-xl { font-size: 1.75rem !important; line-height: 2.2rem !important; }
+    .tv-mode .tv-option { padding: 1rem 1.35rem !important; font-size: 1.35rem !important; }
+
+    /* Confetti Particle */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(720deg) scale(0.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-stage">
+  <!-- Ambient Ocean & Clouds -->
+  <div class="ocean-grid"></div>
+  <div class="cloud" style="top: 8%; width: 140px; height: 38px; animation-duration: 45s;"></div>
+  <div class="cloud" style="top: 19%; width: 190px; height: 46px; animation-duration: 62s; animation-delay: -18s;"></div>
+  <div class="cloud" style="top: 68%; width: 160px; height: 40px; animation-duration: 54s; animation-delay: -32s;"></div>
+
+  <!-- ================= START / MODE SELECTION OVERLAY ================= -->
+  <div id="screen-start" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-sky-900/90 via-indigo-950/90 to-slate-950/95 backdrop-blur-md p-6 text-white">
+    <div class="max-w-4xl w-full bg-amber-50/10 border-2 border-amber-300/40 rounded-3xl p-6 md:p-8 text-center shadow-2xl backdrop-blur-lg">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 font-bold text-sm mb-3">
+        <span>GRADE 8 • CLASS 8D • END-OF-SEMESTER 1 ENGLISH GRAMMAR REVISION</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 drop-shadow-lg mb-2">
+        🏴‍☠️ THE KNOWLEDGE TREASURE HUNT
+      </h1>
+      <p class="text-sky-200 text-lg md:text-xl font-bold mb-6">
+        Grade 8 Grammar Adventure • 5 Adventure Realms • 127 Official Exam Challenges
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6 text-left">
+        <!-- Student Mode Card -->
+        <button onclick="startGame('student')" class="btn-3d group bg-gradient-to-br from-emerald-500 to-teal-700 hover:from-emerald-400 hover:to-teal-600 border-2 border-emerald-200 rounded-2xl p-5 text-white transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-4xl">🧭</span>
+              <span class="px-3 py-1 rounded-full bg-black/25 text-xs font-extrabold uppercase tracking-wider">Self-Paced Quest</span>
+            </div>
+            <h2 class="text-2xl font-extrabold mb-1">Student Explorer Mode</h2>
+            <p class="text-emerald-100 text-sm leading-relaxed">
+              Sail across 5 grammar islands, earn Gold Coins & XP, buy power-up items in the Pirate Shop, collect all 5 Realm Badges, and unlock the Final Treasure!
+            </p>
+          </div>
+          <div class="mt-4 inline-flex items-center gap-2 font-extrabold text-yellow-200 group-hover:translate-x-1 transition">
+            <span>Start Adventure</span> <span>➔</span>
+          </div>
+        </button>
+
+        <!-- Teacher TV Mode Card -->
+        <button onclick="startGame('teacher')" class="btn-3d group bg-gradient-to-br from-amber-500 to-orange-700 hover:from-amber-400 hover:to-orange-600 border-2 border-amber-200 rounded-2xl p-5 text-white transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-4xl">📺</span>
+              <span class="px-3 py-1 rounded-full bg-black/25 text-xs font-extrabold uppercase tracking-wider">Classroom & TV Display</span>
+            </div>
+            <h2 class="text-2xl font-extrabold mb-1">Teacher TV Control Mode</h2>
+            <p class="text-amber-100 text-sm leading-relaxed">
+              All 5 realms unlocked immediately! Features large TV typography, Team A vs Team B live scoreboard, countdown timer, instant question jump, and "Reveal Answer" controls.
+            </p>
+          </div>
+          <div class="mt-4 inline-flex items-center gap-2 font-extrabold text-yellow-100 group-hover:translate-x-1 transition">
+            <span>Launch Classroom TV Mode</span> <span>➔</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-sky-200/90">
+        <span class="bg-white/10 px-3 py-1.5 rounded-xl">🏝️ 5 Thematic Realms</span>
+        <span class="bg-white/10 px-3 py-1.5 rounded-xl">🎯 MCQ • True/False • Drag & Drop • Matching • Fill-in • Signs</span>
+        <button onclick="downloadOfflineHTML()" class="bg-sky-500/30 hover:bg-sky-500/50 border border-sky-300/40 px-3 py-1.5 rounded-xl font-bold text-white transition cursor-pointer">
+          💾 Download Offline WebApp (.html)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOP HUD BAR ================= -->
+  <header id="top-hud" class="relative z-40 h-16 px-4 bg-slate-900/85 backdrop-blur-md border-b-2 border-amber-400/50 flex items-center justify-between text-white shadow-lg">
+    <!-- Left: Title & Mode Badge -->
+    <div class="flex items-center gap-3">
+      <button onclick="returnToTitle()" title="Back to Mode Selection" class="w-10 h-10 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center shadow">
+        🏴‍☠️
+      </button>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-display font-bold text-sm sm:text-base md:text-lg text-amber-300 tracking-wide">THE KNOWLEDGE TREASURE HUNT</span>
+          <span id="hud-mode-badge" class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-emerald-600 text-white uppercase">Student</span>
+        </div>
+        <div class="text-xs text-slate-300 hidden sm:block" id="hud-subtitle">Grade 8 Grammar Revision • Map Overview</div>
+      </div>
+    </div>
+
+    <!-- Center: Student Stats OR Teacher Team Scoreboard -->
+    <div id="hud-student-stats" class="flex items-center gap-2 sm:gap-4">
+      <div class="flex items-center gap-1.5 bg-slate-800 border border-amber-400/40 px-3 py-1 rounded-xl">
+        <span class="text-lg">🪙</span>
+        <span id="stat-coins" class="font-extrabold text-amber-300 text-sm sm:text-base">100</span>
+      </div>
+      <div class="flex items-center gap-1.5 bg-slate-800 border border-sky-400/40 px-3 py-1 rounded-xl">
+        <span class="text-lg">⭐</span>
+        <span id="stat-xp" class="font-extrabold text-sky-300 text-sm sm:text-base">0 XP</span>
+      </div>
+      <button onclick="openShopModal()" class="btn-3d flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+        <span>🎒 Shop & Badges</span>
+        <span id="badge-count" class="bg-slate-900 text-amber-300 px-1.5 py-0.2 rounded-md text-xs">0/5</span>
+      </button>
+      <button id="btn-hud-final-summary" onclick="openFinalSummaryModal()" class="hidden btn-3d items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm shadow-lg animate-pulse">
+        <span>📊 View Final Summary</span>
+      </button>
+    </div>
+
+    <div id="hud-teacher-stats" class="hidden items-center gap-2 sm:gap-3">
+      <!-- Team A -->
+      <div class="flex items-center gap-1.5 bg-rose-950/90 border border-rose-400 px-2.5 py-1 rounded-xl">
+        <span class="font-extrabold text-rose-300 text-xs sm:text-sm">🔴 TEAM A:</span>
+        <span id="team-a-score" class="font-black text-white text-base sm:text-lg min-w-[28px] text-center">0</span>
+        <button onclick="adjustTeamScore('A', 10)" class="bg-rose-600 hover:bg-rose-500 px-1.5 rounded text-xs font-bold">+10</button>
+        <button onclick="adjustTeamScore('A', -5)" class="bg-slate-700 hover:bg-slate-600 px-1.5 rounded text-xs font-bold">-5</button>
+      </div>
+      <!-- Team B -->
+      <div class="flex items-center gap-1.5 bg-sky-950/90 border border-sky-400 px-2.5 py-1 rounded-xl">
+        <span class="font-extrabold text-sky-300 text-xs sm:text-sm">🔵 TEAM B:</span>
+        <span id="team-b-score" class="font-black text-white text-base sm:text-lg min-w-[28px] text-center">0</span>
+        <button onclick="adjustTeamScore('B', 10)" class="bg-sky-600 hover:bg-sky-500 px-1.5 rounded text-xs font-bold">+10</button>
+        <button onclick="adjustTeamScore('B', -5)" class="bg-slate-700 hover:bg-slate-600 px-1.5 rounded text-xs font-bold">-5</button>
+      </div>
+      <!-- Quick Jump Drawer Button -->
+      <button onclick="openTeacherNavigator()" class="btn-3d bg-purple-600 hover:bg-purple-500 border border-purple-300 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm">
+        🧭 Question Board
+      </button>
+      <button id="btn-teacher-final-summary" onclick="openFinalSummaryModal()" class="hidden btn-3d items-center gap-1 bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm">
+        📊 Final Summary
+      </button>
+    </div>
+
+    <!-- Right: Utility Controls -->
+    <div class="flex items-center gap-2">
+      <button onclick="downloadOfflineHTML()" title="Save Offline HTML" class="hidden md:flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200">
+        💾 Save Offline
+      </button>
+      <button id="btn-sound" onclick="toggleSound()" title="Toggle Sound" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-base">
+        🔊
+      </button>
+      <button onclick="toggleFullscreen()" title="Fullscreen 16:9" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-base">
+        ⛶
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= 3D INTERACTIVE WORLD MAP ================= -->
+  <main id="screen-map" class="relative w-full h-[calc(100%-4rem)] overflow-hidden">
+    <div class="map-viewport">
+      <div class="map-plane">
+        <!-- SVG Curved Treasure Trail & Compass Decor -->
+        <svg viewBox="0 0 1600 840" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+          <defs>
+            <linearGradient id="routeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="50%" stop-color="#fb923c" />
+              <stop offset="100%" stop-color="#f43f5e" />
+            </linearGradient>
+          </defs>
+          <!-- Dashed Treasure Trail (5 Realms) -->
+          <path d="M 220 605 Q 370 420 530 475 T 830 330 T 1130 510 T 1410 210"
+                fill="none" stroke="rgba(15,23,42,0.35)" stroke-width="14" stroke-linecap="round" stroke-dasharray="22 18" />
+          <path d="M 220 599 Q 370 414 530 469 T 830 324 T 1130 504 T 1410 204"
+                fill="none" stroke="url(#routeGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="22 18" />
+        </svg>
+
+        <!-- Decorative Sea Obstacles (Whirlpools, Rocks, Sea Monster, Compass Rose) -->
+        <div class="absolute left-[6%] top-[14%] opacity-80 pointer-events-none text-center">
+          <div class="w-24 h-24 rounded-full border-4 border-amber-200/60 bg-slate-900/30 backdrop-blur-sm flex items-center justify-center text-4xl shadow-lg">🧭</div>
+          <span class="text-xs font-extrabold text-white drop-shadow uppercase tracking-widest">Sea of Grammar</span>
+        </div>
+        <div class="absolute left-[39%] top-[68%] pointer-events-none animate-pulse text-3xl opacity-85" title="Whirlpool Obstacle">🌀</div>
+        <div class="absolute left-[63%] top-[22%] pointer-events-none text-4xl opacity-90" title="Reef & Sea Serpent">🐉</div>
+        <div class="absolute left-[84%] top-[64%] pointer-events-none text-3xl opacity-85" title="Pirate Shipwreck">⛵</div>
+
+        <!-- Dynamic Island Nodes Rendered Here -->
+        <div id="islands-container" class="absolute inset-0"></div>
+
+        <!-- Animated Explorer Character -->
+        <div id="explorer-avatar" style="left: 14%; top: 74%;">
+          <div class="avatar-bob flex flex-col items-center">
+            <div class="bg-amber-400 text-slate-950 font-black text-[11px] px-2 py-0.5 rounded-full border border-white shadow mb-0.5 whitespace-nowrap">
+              Captain 8D
+            </div>
+            <div class="text-5xl leading-none">🏴‍☠️</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Map Legend & Progress Bar -->
+    <div class="absolute bottom-3 left-4 right-4 z-30 flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 text-white">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">🗺️</span>
+        <div>
+          <div class="text-xs text-amber-300 font-extrabold uppercase">Overall Quest Progress</div>
+          <div class="flex items-center gap-2">
+            <div class="w-40 sm:w-64 h-3 bg-slate-700 rounded-full overflow-hidden border border-slate-500">
+              <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="overall-progress-text" class="text-xs font-extrabold">0 / 127 Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold">Click an unlocked island to start challenges!</span>
+        <button id="btn-unlock-all" onclick="unlockAllRealms()" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1 rounded-lg cursor-pointer">
+          🔓 Unlock All Realms
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= CHALLENGE ARENA MODAL / SCREEN ================= -->
+  <section id="screen-challenge" class="hidden absolute inset-x-0 top-16 bottom-0 z-40 bg-slate-950/75 backdrop-blur-md p-3 sm:p-5 flex items-center justify-center">
+    <div class="w-full max-w-6xl h-full max-h-[96%] bg-amber-50 rounded-3xl border-4 border-amber-400 shadow-2xl flex flex-col overflow-hidden">
+      
+      <!-- Challenge Header -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-400">
+        <div class="flex items-center gap-3">
+          <button onclick="closeChallengeScreen()" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+            ⬅ Map
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="ch-land-icon" class="text-xl">🏝️</span>
+              <h2 id="ch-land-title" class="font-display font-bold text-base sm:text-xl text-amber-300">Realm Title</h2>
+              <span id="ch-type-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-600 text-white">Multiple Choice</span>
+            </div>
+            <p id="ch-topic-sub" class="text-xs text-slate-300">Topic description</p>
+          </div>
+        </div>
+
+        <!-- Question Progress & Teacher Timer / Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Teacher Timer -->
+          <div id="teacher-timer-box" class="hidden items-center gap-1.5 bg-slate-800 border border-amber-400/50 px-2.5 py-1 rounded-xl">
+            <span class="text-sm">⏱️</span>
+            <span id="timer-display" class="font-mono font-black text-amber-300 text-base">30s</span>
+            <button onclick="startTimer(30)" class="bg-emerald-600 hover:bg-emerald-500 px-2 py-0.5 rounded text-xs font-bold">30s</button>
+            <button onclick="startTimer(15)" class="bg-amber-600 hover:bg-amber-500 px-2 py-0.5 rounded text-xs font-bold">15s</button>
+            <button onclick="stopTimer()" class="bg-slate-600 hover:bg-slate-500 px-1.5 py-0.5 rounded text-xs font-bold">⏹</button>
+          </div>
+
+          <!-- Active Inventory Powerups (Student Mode) -->
+          <div id="student-powerups" class="flex items-center gap-1.5">
+            <button onclick="useHint()" id="btn-hint" class="btn-3d bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-xl text-xs flex items-center gap-1" title="Get a grammar hint before answering">
+              💡 Hint <span id="hint-cost-label" class="bg-black/20 px-1 rounded text-[10px]">Free/15🪙</span>
+            </button>
+            <button onclick="useDoubleXPItem()" id="btn-doublexp" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-extrabold px-2.5 py-1 rounded-xl text-xs flex items-center gap-1" title="Activate Double XP & Coins">
+              🧪 <span id="inv-xp-count">0</span>
+            </button>
+          </div>
+
+          <!-- Question Counter -->
+          <div class="bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-xl text-xs sm:text-sm">
+            Q <span id="ch-q-index">1</span> / <span id="ch-q-total">10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Body (Scrollable if needed, fits 16:9 cleanly) -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col justify-between bg-gradient-to-b from-amber-50 to-orange-50/70">
+        
+        <!-- Optional Dictionary Box -->
+        <div id="ch-passage-box" class="hidden mb-4 bg-white border-2 border-amber-300 rounded-2xl p-3.5 shadow-sm max-h-44 overflow-y-auto">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">📖 Dictionary Entry Reference</span>
+          </div>
+          <div id="ch-passage-content" class="text-sm sm:text-base text-slate-700 leading-relaxed"></div>
+        </div>
+
+        <!-- Main Question Prompt Area -->
+        <div class="my-auto">
+          <!-- Optional SVG Sign / Visual Graphic -->
+          <div id="ch-visual-box" class="hidden mb-3 flex justify-center"></div>
+
+          <!-- Question Text -->
+          <div id="ch-question-text" class="tv-text-xl text-lg sm:text-2xl font-extrabold text-slate-900 mb-4 leading-snug">
+            Question text goes here...
+          </div>
+
+          <!-- Hint Banner -->
+          <div id="ch-hint-banner" class="hidden mb-4 bg-amber-100 border-l-4 border-amber-500 text-amber-950 px-4 py-2.5 rounded-r-xl text-sm font-bold flex items-center gap-2">
+            <span>💡</span>
+            <span id="ch-hint-text">Hint goes here</span>
+          </div>
+
+          <!-- Interactive Answer Area (Dynamically populated based on challenge type) -->
+          <div id="ch-interaction-area" class="w-full"></div>
+        </div>
+
+        <!-- Feedback & Explanation Panel -->
+        <div id="ch-feedback-box" class="hidden mt-4 rounded-2xl p-4 border-2 transition-all">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span id="fb-icon" class="text-3xl">🎉</span>
+              <div>
+                <h4 id="fb-title" class="font-display font-bold text-lg">Correct!</h4>
+                <p id="fb-explanation" class="text-sm sm:text-base font-semibold mt-0.5 leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-next-q" onclick="nextQuestion()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-2 rounded-xl text-sm sm:text-base">
+                Next Challenge ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Footer Navigation -->
+      <div class="bg-slate-100 border-t border-slate-300 px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+        <div class="flex items-center gap-2">
+          <button onclick="prevQuestion()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 font-bold text-slate-700">
+            ◀ Prev
+          </button>
+          <button onclick="skipQuestion()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 font-bold text-slate-700">
+            Skip ▶
+          </button>
+        </div>
+
+        <!-- Teacher Mode Instant Reveal Button -->
+        <div id="teacher-challenge-controls" class="hidden items-center gap-2">
+          <button onclick="teacherAwardPoint('A')" class="btn-3d bg-rose-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">
+            +10 Team A
+          </button>
+          <button onclick="teacherAwardPoint('B')" class="btn-3d bg-sky-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">
+            +10 Team B
+          </button>
+          <button onclick="teacherRevealAnswer()" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs sm:text-sm">
+            👁️ Reveal Answer & Explanation
+          </button>
+        </div>
+
+        <div class="text-slate-600 font-bold hidden sm:block">
+          Realm Mastery: <span id="ch-realm-score" class="text-emerald-700 font-extrabold">0/0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOP & BADGES MODAL ================= -->
+  <div id="modal-shop" class="hidden absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl max-w-3xl w-full p-6 shadow-2xl max-h-[90%] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-amber-200 pb-3 mb-4">
+        <h3 class="font-display text-2xl font-bold text-slate-900">🏴‍☠️ Pirate Armory, Power-Ups & Realm Badges</h3>
+        <button onclick="closeShopModal()" class="w-9 h-9 rounded-xl bg-rose-600 text-white font-bold">✕</button>
+      </div>
+
+      <!-- Power-Up Shop -->
+      <h4 class="font-extrabold text-amber-800 uppercase text-xs tracking-wider mb-2">⚔️ Explorer Items (Your Coins: <span id="shop-coins">100</span> 🪙)</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="text-3xl mb-1">🔭</div>
+            <div class="font-extrabold text-slate-900">Spyglass 50/50</div>
+            <p class="text-xs text-slate-600 mt-1">Eliminates two wrong options on tough Multiple Choice questions before you commit.</p>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-700">Owned: <b id="shop-spyglass-qty">1</b></span>
+            <button onclick="buyItem('spyglass', 30)" class="btn-3d bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1 rounded-xl text-xs">Buy 30 🪙</button>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="text-3xl mb-1">🧭</div>
+            <div class="font-extrabold text-slate-900">Golden Compass</div>
+            <p class="text-xs text-slate-600 mt-1">Unlocks 3 Free Hint Tokens so you can inspect grammar clues before answering.</p>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-700">Tokens: <b id="shop-hint-qty">2</b></span>
+            <button onclick="buyItem('hint', 25)" class="btn-3d bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1 rounded-xl text-xs">Buy 25 🪙</button>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="text-3xl mb-1">🧪</div>
+            <div class="font-extrabold text-slate-900">Double XP Elixir</div>
+            <p class="text-xs text-slate-600 mt-1">Doubles XP & Coin rewards for your next 5 first-attempt correct answers!</p>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-700">Charges: <b id="shop-xp-qty">0</b></span>
+            <button onclick="buyItem('doublexp', 40)" class="btn-3d bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1 rounded-xl text-xs">Buy 40 🪙</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collected Badges -->
+      <h4 class="font-extrabold text-amber-800 uppercase text-xs tracking-wider mb-2">🏅 Realm Mastery Badges</h4>
+      <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ================= TEACHER QUICK QUESTION NAVIGATOR MODAL ================= -->
+  <div id="modal-teacher-nav" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-purple-400 text-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl max-h-[88%] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+        <h3 class="font-display text-2xl font-bold text-purple-300">🧭 Teacher TV Control — Instant Question Board</h3>
+        <button onclick="closeTeacherNavigator()" class="w-9 h-9 rounded-xl bg-rose-600 text-white font-bold">✕</button>
+      </div>
+      <div id="teacher-nav-list" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= REALM COMPLETE / TREASURE CHEST BONUS SPINNER MODAL ================= -->
+  <div id="modal-chest" class="hidden absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-amber-100 via-yellow-50 to-amber-100 border-4 border-amber-400 rounded-3xl max-w-2xl w-full p-5 sm:p-6 text-center shadow-2xl relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-900 font-extrabold text-xs uppercase tracking-wider mb-1">
+        <span>Island Cleared • Treasure Chest Unlocked</span>
+      </div>
+      <h3 id="chest-title" class="font-display text-2xl sm:text-3xl font-extrabold text-amber-950">Island Treasure Chest Bonus!</h3>
+      <p id="chest-desc" class="text-slate-700 font-bold text-xs sm:text-sm mb-3">Spin the Golden Treasure Wheel to claim your island bonus XP & coins!</p>
+
+      <!-- Spinning Wheel Stage -->
+      <div class="relative mx-auto w-60 h-60 sm:w-68 sm:h-68 flex items-center justify-center my-2">
+        <!-- Top Pointer -->
+        <div class="absolute -top-3 z-20 text-3xl sm:text-4xl drop-shadow-md select-none">🔻</div>
+        <!-- Wheel Canvas -->
+        <canvas id="treasure-wheel-canvas" width="280" height="280" class="w-60 h-60 sm:w-68 sm:h-68 rounded-full border-4 border-amber-600 shadow-xl bg-slate-900"></canvas>
+        <!-- Center Hub Button -->
+        <button id="btn-spin-wheel" onclick="spinTreasureWheel()" class="btn-3d absolute z-10 w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600 border-4 border-white text-slate-950 font-display font-black text-xs sm:text-sm uppercase leading-tight shadow-lg hover:scale-105 transition cursor-pointer">
+          SPIN<br>CHEST!
+        </button>
+      </div>
+
+      <!-- Island Summary & Spin Result Box -->
+      <div class="bg-white/95 border-2 border-amber-300 rounded-2xl p-3.5 mt-3 mb-4 grid grid-cols-3 gap-2 items-center">
+        <div>
+          <div class="text-[11px] text-slate-500 font-extrabold uppercase">Island Score</div>
+          <div id="chest-island-score" class="text-base sm:text-lg font-black text-emerald-700">0/0 Solved</div>
+        </div>
+        <div class="border-x border-amber-200 px-2">
+          <div class="text-[11px] text-slate-500 font-extrabold uppercase">Badge Unlocked</div>
+          <div id="chest-badge-name" class="text-sm sm:text-base font-black text-indigo-700">🏅 Badge</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500 font-extrabold uppercase">Wheel Reward</div>
+          <div id="chest-spin-result" class="text-sm sm:text-base font-black text-amber-600">Tap SPIN!</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3">
+        <button id="btn-spin-action" onclick="spinTreasureWheel()" class="btn-3d flex-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold py-3 rounded-2xl text-base sm:text-lg">
+          🎰 SPIN TREASURE WHEEL!
+        </button>
+        <button id="btn-chest-continue" onclick="closeChestModal()" class="hidden btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold py-3 rounded-2xl text-base sm:text-lg">
+          Continue to Map ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXPEDITION FINAL SUMMARY MODAL ================= -->
+  <div id="modal-final-summary" class="hidden absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl max-w-5xl w-full h-full max-h-[94%] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Top Header -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-5 py-3.5 border-b-2 border-amber-400 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🏆</span>
+          <div>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-amber-300 tracking-wide">EXPEDITION FINAL SUMMARY REPORT</h3>
+            <p class="text-xs text-sky-200 font-bold">Grade 8 End-of-Semester 1 Grammar Adventure • Complete Performance Breakdown</p>
+          </div>
+        </div>
+        <button onclick="closeFinalSummaryModal()" class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Scrollable Summary Content -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-emerald-950 text-white rounded-3xl p-5 border-2 border-amber-300/60 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 text-center md:text-left border-b md:border-b-0 md:border-r border-white/15 pb-4 md:pb-0 md:pr-4">
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 font-extrabold text-xs uppercase tracking-wider mb-1">
+              Adventurer Rank Achieved
+            </div>
+            <div id="final-rank-title" class="font-display text-2xl sm:text-3xl font-extrabold text-yellow-300 leading-tight">
+              👑 Grand Treasure Admiral
+            </div>
+            <p id="final-rank-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1 font-semibold">
+              Outstanding mastery across all 5 grammar islands!
+            </p>
+          </div>
+
+          <div class="md:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
+              <div class="text-[11px] uppercase font-extrabold text-emerald-300">Total Correct</div>
+              <div id="final-total-correct" class="font-display text-xl sm:text-2xl font-black text-white mt-0.5">0 / 127</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
+              <div class="text-[11px] uppercase font-extrabold text-sky-300">Accuracy</div>
+              <div id="final-accuracy-pct" class="font-display text-xl sm:text-2xl font-black text-sky-200 mt-0.5">0%</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
+              <div class="text-[11px] uppercase font-extrabold text-purple-300">Total XP</div>
+              <div id="final-total-xp" class="font-display text-xl sm:text-2xl font-black text-purple-200 mt-0.5">0 XP</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
+              <div class="text-[11px] uppercase font-extrabold text-amber-300">Gold Coins</div>
+              <div id="final-total-coins" class="font-display text-xl sm:text-2xl font-black text-amber-300 mt-0.5">100 🪙</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Island-by-Island Breakdown -->
+        <div>
+          <h4 class="font-display text-lg font-bold text-slate-900 mb-2.5 flex items-center gap-2">
+            <span>🏝️</span> <span>Island-by-Island Mastery Breakdown</span>
+          </h4>
+          <div id="final-realm-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </div>
+
+        <!-- Detailed Question-by-Question Review List -->
+        <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+            <h4 class="font-display text-lg font-bold text-slate-900">📋 Detailed Question-by-Question Review</h4>
+            <div class="flex items-center gap-1.5">
+              <button id="filter-btn-all" onclick="setFinalReviewFilter('all')" class="px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-900 text-white transition">
+                All Questions (<span id="count-filter-all">127</span>)
+              </button>
+              <button id="filter-btn-correct" onclick="setFinalReviewFilter('correct')" class="px-3 py-1.5 rounded-xl font-extrabold text-xs bg-emerald-100 text-emerald-900 hover:bg-emerald-200 transition">
+                ✅ Correct Only (<span id="count-filter-correct">0</span>)
+              </button>
+              <button id="filter-btn-missed" onclick="setFinalReviewFilter('missed')" class="px-3 py-1.5 rounded-xl font-extrabold text-xs bg-rose-100 text-rose-900 hover:bg-rose-200 transition">
+                ❌ Missed / Review (<span id="count-filter-missed">0</span>)
+              </button>
+            </div>
+          </div>
+          <div id="final-question-review-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="bg-slate-100 border-t-2 border-amber-300 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="downloadOfflineHTML()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm">
+          💾 Download Offline HTML
+        </button>
+        <div class="flex items-center gap-2.5">
+          <button onclick="resetExpeditionProgress()" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm">
+            🔄 Play Again (Reset Progress)
+          </button>
+          <button onclick="closeFinalSummaryModal()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm">
+            🗺️ Back to Treasure Map
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================================
+   1. WEB AUDIO API SYNTHESIZER (No external audio URLs required)
+   ============================================================================ */
+const SoundFX = {
+  ctx: null,
+  muted: false,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+  },
+  playTone(freq, type, duration, startTimeOffset = 0, gainVal = 0.14) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + startTimeOffset;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+  click() { this.playTone(520, 'sine', 0.08, 0, 0.1); },
+  coin() {
+    this.playTone(987.77, 'sine', 0.12, 0, 0.14);
+    this.playTone(1318.51, 'sine', 0.25, 0.09, 0.14);
+  },
+  correct() {
+    this.playTone(523.25, 'triangle', 0.14, 0, 0.16);
+    this.playTone(659.25, 'triangle', 0.14, 0.1, 0.16);
+    this.playTone(783.99, 'triangle', 0.28, 0.2, 0.18);
+  },
+  wrong() {
+    this.playTone(220, 'sawtooth', 0.18, 0, 0.12);
+    this.playTone(175, 'sawtooth', 0.28, 0.14, 0.12);
+  },
+  tick() {
+    this.playTone(760, 'triangle', 0.04, 0, 0.09);
+  },
+  chest() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.playTone(f, 'triangle', 0.3, i * 0.11, 0.18);
+    });
+  }
+};
+
+function toggleSound() {
+  SoundFX.muted = !SoundFX.muted;
+  document.getElementById('btn-sound').textContent = SoundFX.muted ? '🔇' : '🔊';
+}
+
+/* ============================================================================
+   2. CUSTOM SVG ROAD & NOTICE SIGNS (Faithful to Part II of Revision Sheet)
+   ============================================================================ */
+const SIGN_SVGS = {
+  sign1: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-2 border-slate-300 bg-sky-600">
+    <rect x="6" y="6" width="208" height="22" rx="4" fill="#0284c7"/>
+    <text x="110" y="21" font-size="9.5" font-weight="bold" fill="white" text-anchor="middle">NO SHORT CLOTHES IN TEMPLES & PAGODAS</text>
+    <circle cx="110" cy="82" r="46" fill="white" stroke="#dc2626" stroke-width="9"/>
+    <text x="92" y="92" font-size="34" text-anchor="middle">👗</text>
+    <text x="128" y="92" font-size="34" text-anchor="middle">🩳</text>
+    <line x1="76" y1="48" x2="144" y2="116" stroke="#dc2626" stroke-width="9"/>
+  </svg>`,
+  sign2: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-2 border-emerald-600 bg-white">
+    <rect x="0" y="0" width="220" height="44" fill="#15803d"/>
+    <text x="110" y="20" font-size="15" font-weight="bold" fill="white" text-anchor="middle">Please Don't</text>
+    <text x="110" y="38" font-size="15" font-weight="bold" fill="white" text-anchor="middle">Waste Paper</text>
+    <text x="72" y="75" font-size="13" font-weight="bold" fill="#15803d" text-anchor="middle">Protect the</text>
+    <text x="72" y="94" font-size="13" font-weight="bold" fill="#15803d" text-anchor="middle">environment</text>
+    <text x="72" y="113" font-size="13" font-weight="bold" fill="#15803d" text-anchor="middle">for our children</text>
+    <text x="168" y="102" font-size="44" text-anchor="middle">♻️</text>
+  </svg>`,
+  sign3: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-2 border-slate-800 bg-white">
+    <rect x="0" y="0" width="220" height="52" fill="#0f172a"/>
+    <text x="110" y="26" font-size="22" text-anchor="middle">🚲</text>
+    <text x="110" y="45" font-size="14" font-weight="bold" fill="white" text-anchor="middle">BIKE PATH</text>
+    <circle cx="110" cy="96" r="36" fill="white" stroke="#dc2626" stroke-width="8"/>
+    <text x="110" y="106" font-size="32" text-anchor="middle">🚗</text>
+    <line x1="84" y1="70" x2="136" y2="122" stroke="#dc2626" stroke-width="8"/>
+  </svg>`,
+  sign4: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-2 border-blue-700 bg-white">
+    <rect x="6" y="6" width="208" height="38" rx="6" fill="#1d4ed8"/>
+    <text x="110" y="32" font-size="22" font-weight="900" fill="white" text-anchor="middle" font-style="italic">NOTICE</text>
+    <text x="78" y="76" font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle">RING BELL</text>
+    <text x="78" y="98" font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle">FOR SERVICE</text>
+    <circle cx="172" cy="72" r="14" fill="none" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="172" cy="72" r="6" fill="#ef4444"/>
+    <text x="172" y="112" font-size="30" text-anchor="middle">👆</text>
+  </svg>`,
+  sign5: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-2 border-slate-700 bg-white">
+    <text x="110" y="24" font-size="16" font-weight="900" fill="#0f172a" text-anchor="middle">WASH HANDS</text>
+    <text x="110" y="76" font-size="44" text-anchor="middle">🧼👐</text>
+    <text x="110" y="108" font-size="14" font-weight="800" fill="#0f172a" text-anchor="middle">Before</text>
+    <text x="110" y="126" font-size="14" font-weight="800" fill="#0f172a" text-anchor="middle">handling food.</text>
+  </svg>`,
+  sign6: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-2 border-amber-800 bg-amber-50">
+    <ellipse cx="110" cy="70" rx="86" ry="52" fill="none" stroke="#78350f" stroke-width="5" stroke-dasharray="6 3"/>
+    <rect x="20" y="52" width="180" height="36" rx="4" fill="#78350f" transform="rotate(-8 110 70)"/>
+    <text x="110" y="76" font-size="22" font-weight="900" fill="white" text-anchor="middle" transform="rotate(-8 110 70)">SOLD OUT</text>
+  </svg>`,
+  sign7: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-4 border-slate-400 bg-slate-700">
+    <text x="110" y="34" font-size="11" font-weight="bold" fill="white" text-anchor="middle">VISITORS ARE KINDLY REQUESTED</text>
+    <text x="110" y="56" font-size="11" font-weight="bold" fill="white" text-anchor="middle">TO SWITCH OFF CELL PHONES</text>
+    <text x="110" y="78" font-size="11" font-weight="bold" fill="white" text-anchor="middle">BEFORE ENTERING GALLERIES.</text>
+    <text x="110" y="108" font-size="15" font-weight="bold" fill="#fde047" text-anchor="middle">THANK YOU. 📵</text>
+  </svg>`,
+  sign8: `<svg viewBox="0 0 220 140" class="w-56 h-36 rounded-xl shadow-md border-2 border-slate-400 bg-white">
+    <circle cx="110" cy="70" r="52" fill="white" stroke="#dc2626" stroke-width="11"/>
+    <text x="110" y="84" font-size="48" text-anchor="middle">🚚</text>
+    <line x1="72" y1="32" x2="148" y2="108" stroke="#dc2626" stroke-width="11"/>
+  </svg>`
+};
+
+/* ============================================================================
+   3. COMPLETE CURRICULUM DATA (Reading Removed; 100% Proofread Spelling)
+   ============================================================================ */
+const PASSAGES = {
+  dict_sense: `<b>Dictionary Entry — sense (noun) /sens/:</b><br>• an understanding about something; an ability to judge something; good understanding and judgement; knowledge of what is sensible or practical behaviour.<br>• Examples: <i>One of the most important things in a partner is a <b>sense of humour</b>. | He has a very good <b>sense of direction</b>. | You should <b>have the sense</b> to take advice when it is offered.</i>`,
+  dict_journey: `<b>Dictionary Entry — journey (noun) /ˈdʒɜːrni/:</b><br>• an act of travelling from one place to another, especially when they are far apart.<br>• Examples: <i>Many refugees <b>made the journey</b> alone. | <b>journey to…</b> It is unclear why he embarked on his final <b>journey to</b> Vienna. | Bye! <b>Safe journey</b>!</i>`,
+  dict_experience: `<b>Dictionary Entry — experience (noun) /ɪkˈspɪəriəns/:</b><br>• the knowledge and skill that you have gained through doing something for a period of time.<br>• Examples: <i>The course provides <b>hands-on experience</b> with various systems. | The new player will bring a <b>wealth of experience</b> to the team.</i>`,
+  dict_energy: `<b>Dictionary Entry — energy (noun) /ˈenədʒi/:</b><br>• [uncountable] the strength, effort and enthusiasm required for physical or mental activity.<br>• Examples: <i>She's always <b>full of energy</b>. | <b>nervous energy</b> (= energy produced by feeling nervous).</i>`,
+  dict_fashion: `<b>Dictionary Entry — fashion (noun) /ˈfæʃn/:</b><br>• a popular style of clothes, hair, etc. at a particular time or place.<br>• Examples: <i>Jeans are always <b>in fashion</b>. | Long skirts have <b>come into fashion</b> again. | Some styles never <b>go out of fashion</b>.</i>`,
+  dict_organization: `<b>Dictionary Entry — organization (noun) /ˌɔːɡənaɪˈzeɪʃn/:</b><br>• [countable] a group of people who form a business, club, etc. together in order to achieve a particular aim.<br>• Examples: <i>a <b>charitable organization</b> | The <b>efficient organization</b> of the event led to its success.</i>`
+};
+
+const REALMS = [
+  /* ==================== REALM 1: PHONETICS & STRESS FORTRESS ==================== */
+  {
+    id: 0,
+    name: "Phonetics & Stress Fortress",
+    shortName: "1. Phonics & Stress",
+    icon: "🏝️",
+    badge: "Sound Navigator",
+    pos: { x: 14, y: 74 },
+    color: "from-emerald-500 to-teal-700",
+    topic: "Part I (Q1–Q14): Pronunciation & Word Stress Patterns",
+    questions: [
+      { id: "p1_1", type: "mcq", q: "Which word has the underlined 'g' pronounced differently from that of the others?", options: ["A. girl /ɡɜːl/", "B. game /ɡeɪm/", "C. village /ˈvɪl.ɪdʒ/", "D. garden /ˈɡɑː.dən/"], answer: 2, hint: "Compare hard /ɡ/ with soft /dʒ/.", explain: "'village' is pronounced /ˈvɪl.ɪdʒ/ (soft /dʒ/), whereas 'girl', 'game', and 'garden' all start with hard /ɡ/." },
+      { id: "p1_2", type: "mcq", q: "Which word has the underlined 'ch' pronounced differently from that of the others?", options: ["A. chorus /ˈkɔː.rəs/", "B. scheme /skiːm/", "C. watching /wɑːtʃ/", "D. chaos /ˈkeɪ.ɑːs/"], answer: 2, hint: "Three words have Greek origin with /k/ sound.", explain: "'watching' is pronounced with /tʃ/, while 'chorus', 'scheme', and 'chaos' pronounce 'ch' as /k/." },
+      { id: "p1_3", type: "mcq", q: "Which word has the underlined 'n' pronounced differently from that of the others?", options: ["A. land /lænd/", "B. tradition /trəˈdɪʃ.ən/", "C. thank /θæŋk/", "D. longevity /lɒnˈdʒev.ə.ti/"], answer: 2, hint: "Notice the 'n' before 'k'.", explain: "In 'thank' /θæŋk/, 'n' before 'k' is pronounced /ŋ/, whereas the others have /n/." },
+      { id: "p1_4", type: "mcq", q: "Which word has the underlined 'c' pronounced differently from that of the others?", options: ["A. culture /ˈkʌl.tʃɚ/", "B. circle /ˈsɜː.kəl/", "C. custom /ˈkʌs.təm/", "D. community /kəˈmjuː.nə.t̬i/"], answer: 1, hint: "'c' before 'i' usually sounds like /s/.", explain: "'circle' begins with /s/, while 'culture', 'custom', and 'community' begin with /k/." },
+      { id: "p1_5", type: "mcq", q: "Which word has the underlined 'ch' pronounced differently from that of the others?", options: ["A. school /skuːl/", "B. ache /eɪk/", "C. chair /tʃer/", "D. chorus /ˈkɔːr.əs/"], answer: 2, hint: "Three words pronounce 'ch' as /k/.", explain: "'chair' /tʃer/ has the /tʃ/ sound, whereas 'school', 'ache', and 'chorus' have /k/." },
+      { id: "p1_6", type: "mcq", q: "Which word has the underlined 'qu' pronounced differently from that of the others?", options: ["A. quiet /ˈkwaɪ.ət/", "B. question /ˈkwes.tʃən/", "C. quick /kwɪk/", "D. unique /juːˈniːk/"], answer: 3, hint: "Look at the French ending '-que'.", explain: "'unique' /juːˈniːk/ ends with /k/ (silent 'ue'), while 'quiet', 'question', and 'quick' pronounce 'qu' as /kw/." },
+      { id: "p1_7", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. question /ˈkwes.tʃən/", "B. believe /bɪˈliːv/", "C. concern /kənˈsɜːn/", "D. request /rɪˈkwest/"], answer: 0, hint: "2-syllable noun vs 2-syllable verbs.", explain: "'question' has stress on the 1st syllable (/ˈkwes.tʃən/); 'believe', 'concern', and 'request' are stressed on the 2nd syllable." },
+      { id: "p1_8", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. disaster /dɪˈzæs.tɚ/", "B. avalanche /ˈæv.əl.ɑːntʃ/", "C. tsunami /tsuːˈnɑː.mi/", "D. announcement /əˈnaʊns.mənt/"], answer: 1, hint: "Count which syllable carries primary stress.", explain: "'avalanche' is stressed on the 1st syllable (/ˈæv.əl.ɑːntʃ/), while 'disaster', 'tsunami', and 'announcement' are stressed on the 2nd syllable." },
+      { id: "p1_9", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. lifestyle /ˈlaɪf.staɪl/", "B. cuisine /kwɪˈziːn/", "C. maintain /meɪnˈteɪn/", "D. longevity /lɒnˈdʒev.ə.ti/"], answer: 0, hint: "Compound noun 'life + style'.", explain: "'lifestyle' has 1st-syllable stress (/ˈlaɪf.staɪl/), while 'cuisine', 'maintain', and 'longevity' are stressed on the 2nd syllable." },
+      { id: "p1_10", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. artificial /ˌɑː.tɪˈfɪʃ.əl/", "B. incredible /ɪnˈkred.ə.bəl/", "C. technology /tekˈnɒl.ə.dʒi/", "D. anosmia /ænˈɑːz.mi.ə/"], answer: 0, hint: "Words ending in '-ial' take stress right before '-ial'.", explain: "'artificial' has primary stress on the 3rd syllable (/ˌɑː.tɪˈfɪʃ.əl/), whereas 'incredible', 'technology', and 'anosmia' are stressed on the 2nd syllable." },
+      { id: "p1_11", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. education /ˌedʒ.ʊˈkeɪ.ʃən/", "B. development /dɪˈvel.əp.mənt/", "C. information /ˌɪn.fəˈmeɪ.ʃən/", "D. preparation /ˌprep.ərˈeɪ.ʃən/"], answer: 1, hint: "Words ending in '-tion' vs '-ment'.", explain: "'development' is stressed on the 2nd syllable (/dɪˈvel.əp.mənt/), while 'education', 'information', and 'preparation' are stressed on the 3rd syllable (before -tion)." },
+      { id: "p1_12", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. audition /ɔːˈdɪʃ.ən/", "B. flexible /ˈflek.sə.bəl/", "C. charity /ˈtʃær.ə.ti/", "D. vehicle /ˈvɪə.kəl/"], answer: 0, hint: "'-tion' pulls stress to the 2nd syllable.", explain: "'audition' has 2nd-syllable stress (/ɔːˈdɪʃ.ən/), while 'flexible', 'charity', and 'vehicle' have 1st-syllable stress." },
+      { id: "p1_13a", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. amazing /əˈmeɪ.zɪŋ/", "B. delicious /dɪˈlɪʃ.əs/", "C. wonderful /ˈwʌn.də.fəl/", "D. fantastic /fænˈtæs.tɪk/"], answer: 2, hint: "Three adjectives have 2nd-syllable stress.", explain: "'wonderful' has 1st-syllable stress (/ˈwʌn.də.fəl/), whereas 'amazing', 'delicious', and 'fantastic' are stressed on the 2nd syllable." },
+      { id: "p1_13b", type: "mcq", q: "Which word has a different stress pattern from that of the others?", options: ["A. geology /dʒiˈɒl.ə.dʒi/", "B. philosophy /fɪˈlɒs.ə.fi/", "C. ability /əˈbɪl.ə.ti/", "D. individual /ˌɪn.dɪˈvɪdʒ.u.əl/"], answer: 3, hint: "Words ending in '-logy', '-sophy', '-ity' stress the 3rd syllable from the end.", explain: "'individual' has primary stress on the 3rd syllable (/ˌɪn.dɪˈvɪdʒ.u.əl/), while 'geology', 'philosophy', and 'ability' are stressed on the 2nd syllable." }
+    ]
+  },
+
+  /* ==================== REALM 2: VOCABULARY & GRAMMAR ARCHIPELAGO ==================== */
+  {
+    id: 1,
+    name: "Vocabulary & Grammar Archipelago",
+    shortName: "2. Vocab & Grammar",
+    icon: "🌴",
+    badge: "Grammar Explorer",
+    pos: { x: 33, y: 55 },
+    color: "from-lime-500 to-green-700",
+    topic: "Part I (Q15–Q40): Vocabulary, Articles, Wh-Questions & Conditionals",
+    questions: [
+      { id: "p1_14", type: "mcq", q: "Teachers hope young learners will not make a bad ____________ of using mobile phones too much.", options: ["A. practice", "B. tradition", "C. custom", "D. habit"], answer: 3, hint: "Collocation: 'make a bad ___' (personal routine).", explain: "'make a bad habit of doing something' means developing a harmful personal routine." },
+      { id: "p1_15", type: "mcq", q: "These villagers often gather in this ____________ in special cultural events.", options: ["A. flat", "B. villa", "C. resort", "D. communal house"], answer: 3, hint: "Traditional gathering house in Vietnamese villages (Nhà Rông / Đình).", explain: "A 'communal house' is the traditional shared building where villagers hold cultural events." },
+      { id: "p1_16", type: "mcq", q: "___________ Tay children who are over 5 years old can go to school?", options: ["A. How far", "B. How many", "C. How long", "D. How much"], answer: 1, hint: "'children' is a plural countable noun.", explain: "Use 'How many' before plural countable nouns like 'Tay children'." },
+      { id: "p1_17a", type: "mcq", q: "Mrs. Thomson will get angry if her son ______________ his homework.", options: ["A. doesn’t do", "B. does", "C. will do", "D. won’t do"], answer: 0, hint: "First Conditional: If + Present Simple, S + will + V.", explain: "In a Type 1 conditional, the 'if' clause uses Present Simple ('doesn’t do') to express a real condition." },
+      { id: "p1_17b", type: "mcq", q: "Why don’t you go shopping with me to prepare __________ to worship the ancestors?", options: ["A. gifts", "B. decorations", "C. offerings", "D. souvenirs"], answer: 2, hint: "Food, incense, and flowers placed on the altar.", explain: "'Offerings' (đồ cúng lễ) are items prepared to worship ancestors." },
+      { id: "p1_18", type: "mcq", q: "We have a tradition of holding a family ___________ on the first day of Tet.", options: ["A. union", "B. gatherings", "C. reunion", "D. bonds"], answer: 2, hint: "Collocation: 'family ___' (singular noun after 'a').", explain: "'family reunion' means a gathering of family members after being apart." },
+      { id: "p1_19", type: "mcq", q: "We all joined in the ___________ when we attended the local festival.", options: ["A. tribal dances", "B. dogsled", "C. martial arts", "D. offerings"], answer: 0, hint: "Traditional group dances of ethnic minorities.", explain: "'tribal dances' (điệu múa dân tộc) are performed together at local festivals." },
+      { id: "p1_20", type: "mcq", q: "The stilt houses of the Tay usually overlook __________.", options: ["A. terraced fields", "B. mountains", "C. forest", "D. wooden statues"], answer: 0, hint: "Famous stepped rice fields in northern Viet Nam.", explain: "Tay stilt houses are typically built on hillsides overlooking 'terraced fields'." },
+      { id: "p1_21", type: "mcq", q: "Whether you have meals at home or in a restaurant, some basic table _______ should never be forgotten.", options: ["A. ways", "B. styles", "C. aspects", "D. manners"], answer: 3, hint: "Polite behavior while eating.", explain: "'table manners' refers to polite rules of behavior when eating a meal." },
+      { id: "p1_22", type: "mcq", q: "_________ street food in Vietnam is most popular among foreign visitors?", options: ["A. How", "B. What", "C. Why", "D. When"], answer: 1, hint: "'___ + noun' asks which specific kind.", explain: "'What street food...' asks for the specific type of street food." },
+      { id: "p1_23", type: "mcq", q: "_________ children love decorating Christmas trees with lights and ornaments during Christmas.", options: ["A. The", "B. An", "C. A", "D. Ø"], answer: 3, hint: "Plural noun referring to children in general takes zero article.", explain: "No article (Ø) is used before plural countable nouns ('children') when speaking in general." },
+      { id: "p1_24", type: "mcq", q: "Is he going on ________ business next week?", options: ["A. an", "B. a", "C. the", "D. Ø"], answer: 3, hint: "Fixed prepositional phrase: 'go on ___'.", explain: "'on business' is a fixed expression with no article (Ø)." },
+      { id: "p1_25", type: "mcq", q: "___________ does a traditional hand-woven bamboo basket cost?", options: ["A. How much", "B. How many", "C. How", "D. Where"], answer: 0, hint: "Asking about price ('cost').", explain: "'How much does ... cost?' is used to ask for the price of an item." },
+      { id: "p1_26", type: "mcq", q: "We want to make sure all _________ have the same opportunities to succeed.", options: ["A. population", "B. festival", "C. ethnic groups", "D. race groups"], answer: 2, hint: "Viet Nam has 54 ___.", explain: "'ethnic groups' refers to distinct cultural communities." },
+      { id: "p1_27", type: "mcq", q: "Our hotel room ___________ the harbour.", options: ["A. looked", "B. looked at", "C. looked over", "D. overlooked"], answer: 3, hint: "Verb meaning 'have a view of from above'.", explain: "'overlooked' means having a direct view of the harbour from above." },
+      { id: "p1_28", type: "mcq", q: "The “wai” is the traditional ____________ of people in Thailand.", options: ["A. goodbye", "B. hello", "C. greeting", "D. greetings"], answer: 2, hint: "Singular countable noun after 'the traditional ___'.", explain: "The 'wai' (pressing palms together with a slight bow) is Thailand's traditional 'greeting'." },
+      { id: "p1_29", type: "mcq", q: "Do you know the _________ way to welcome people in Tibet?", options: ["A. custom", "B. customer", "C. customary", "D. tradition"], answer: 2, hint: "We need an adjective before the noun 'way'.", explain: "'customary' is the adjective meaning 'traditional/usual' modifying 'way'." },
+      { id: "p1_30", type: "mcq", q: "It is his __________ to read several books a week.", options: ["A. action", "B. activity", "C. practice", "D. training"], answer: 2, hint: "Formal word meaning 'usual habit or custom'.", explain: "'It is his practice to + V' means it is his regular habit to do something." },
+      { id: "p1_31", type: "mcq", q: "I don’t know how they manage to support their expensive __________.", options: ["A. lifetime", "B. lifestyle", "C. lifespan", "D. life story"], answer: 1, hint: "The way a person lives.", explain: "'lifestyle' refers to a person's way of living and spending habits." },
+      { id: "p1_32", type: "mcq", q: "__________ do you play tennis? – For exercise.", options: ["A. Which", "B. Who", "C. Why", "D. How"], answer: 2, hint: "The answer 'For exercise' gives a reason.", explain: "'Why' asks for the reason or purpose ('For exercise')." },
+      { id: "p1_33", type: "mcq", q: "__________ can I buy some milk? – At the supermarket.", options: ["A. Which", "B. Who", "C. Where", "D. How"], answer: 2, hint: "'At the supermarket' is a place.", explain: "'Where' asks about location." },
+      { id: "p1_34", type: "mcq", q: "How many ethnic groups __________ there in Viet Nam?", options: ["A. do", "B. are", "C. was", "D. is"], answer: 1, hint: "Plural subject 'ethnic groups' + 'there' in Present Simple.", explain: "With plural 'ethnic groups' and 'there', use 'are' ('How many ethnic groups are there...?')." },
+      { id: "p1_35", type: "mcq", q: "Thank you. That was _________ very nice lunch.", options: ["A. a", "B. an", "C. Ø", "D. the"], answer: 0, hint: "Meals preceded by an adjective ('very nice') take an indefinite article.", explain: "Normally meals have no article, but when modified by an adjective ('a very nice lunch'), use 'a'." },
+      { id: "p1_36", type: "mcq", q: "The teacher _________ furious if you don’t do the homework.", options: ["A. will be", "B. is", "C. don’t be", "D. won’t be"], answer: 0, hint: "First Conditional main clause: S + will + V.", explain: "In First Conditional, the result clause uses 'will be' ('The teacher will be furious...')." },
+      { id: "p1_37", type: "mcq", q: "What ________ at school tomorrow?", options: ["A. were you doing", "B. will you do", "C. are you doing", "D. you doing"], answer: 2, hint: "Present Continuous for definite future arrangements ('tomorrow').", explain: "'are you doing' asks about planned/arranged activities for tomorrow." },
+      { id: "p1_38", type: "mcq", q: "My mom __________ to her hometown next week.", options: ["A. didn’t return", "B. doesn’t return", "C. won’t return", "D. returned"], answer: 2, hint: "'next week' indicates Future Simple.", explain: "Use Future Simple negative 'won’t return' with 'next week'." },
+      { id: "p1_39", type: "mcq", q: "We’re planning to visit that village. We _________ the local festival, but we _______ the tribal dances as it is late in the evening.", options: ["A. will attend / won’t join", "B. won’t attend / won’t join", "C. attend / don’t join", "D. attend / won’t join"], answer: 0, hint: "Future plans/predictions with 'but' contrast.", explain: "Both clauses express future actions: 'will attend' the festival, but 'won’t join' the late tribal dances." },
+      { id: "p1_40", type: "mcq", q: "Unless Steven _______ a healthy lifestyle, he ________ fit and energetic.", options: ["A. doesn’t follow / will feel", "B. follow / will feel", "C. follows / won’t feel", "D. doesn’t follow / won’t feel"], answer: 2, hint: "'Unless' = 'If ... not' (takes an affirmative verb).", explain: "'Unless' already means 'if not', so use affirmative singular 'follows' in the condition and 'won’t feel' in the main clause." }
+    ]
+  },
+
+  /* ==================== REALM 3: SIGNS & ERROR HUNTER CANYON ==================== */
+  {
+    id: 2,
+    name: "Signs & Error Hunter Canyon",
+    shortName: "3. Signs & Errors",
+    icon: "⚓",
+    badge: "Sharp-Eyed Lookout",
+    pos: { x: 52, y: 40 },
+    color: "from-sky-500 to-blue-700",
+    topic: "Parts II & III: Road Signs, Notices (Q1–Q8) & Error Correction (Q1–Q10)",
+    questions: [
+      /* Part II: Signs & Notices (8 questions) */
+      { id: "p2_1", type: "sign", svg: "sign1", q: "Look at the sign. What does the sign say?", options: ["A. Visitors are allowed to wear short skirts to pagodas.", "B. Visitors shouldn’t buy anything in temples or pagodas.", "C. Visitors mustn’t wear shorts to temples and pagodas.", "D. Visitors can make noise in pagodas and temples."], answer: 2, hint: "The red slash prohibits wearing short clothes.", explain: "The sign prohibits wearing short clothes/shorts inside temples and pagodas ('mustn’t wear shorts')." },
+      { id: "p2_2", type: "sign", svg: "sign2", q: "Look at the notice. What does the sign say?", options: ["A. You should not throw waste paper into the right place.", "B. You should reuse things made of paper.", "C. You should waste paper.", "D. Our environment is polluted."], answer: 1, hint: "Notice the green recycling arrows and 'Please Don't Waste Paper'.", explain: "With the recycling symbol and 'Please Don't Waste Paper', it advises reusing/recycling paper." },
+      { id: "p2_3", type: "sign", svg: "sign3", q: "Look at the traffic sign. What does the sign say?", options: ["A. You can park here.", "B. This is a path for cars only.", "C. Only bikes are allowed here.", "D. You are allowed to drive cars here."], answer: 2, hint: "BIKE PATH + No Cars symbol.", explain: "The sign designates a 'BIKE PATH' and prohibits cars, meaning only bicycles are allowed." },
+      { id: "p2_4", type: "sign", svg: "sign4", q: "Look at the notice. What does the sign say?", options: ["A. Do not touch the bell.", "B. Ring the bell to request assistance.", "C. Service is unavailable at the moment.", "D. Wait for assistance without ringing the bell."], answer: 1, hint: "'RING BELL FOR SERVICE'.", explain: "'Ring bell for service' instructs customers to press/ring the bell to ask for help or assistance." },
+      { id: "p2_5", type: "sign", svg: "sign5", q: "Look at the hygiene sign. What does the sign say?", options: ["A. Wear clean protective clothing.", "B. No smoking.", "C. No eating in this area.", "D. Wash your hands before preparing food."], answer: 3, hint: "'WASH HANDS Before handling food.'", explain: "'Handling food' means touching or preparing food, so you must wash your hands beforehand." },
+      { id: "p2_6", type: "sign", svg: "sign6", q: "Look at the stamp notice. What does this notice mean?", options: ["A. There are still a lot of goods for you.", "B. Come and bring your friends to buy goods.", "C. There are no goods left for you to buy.", "D. Welcome, special discounts during the first two weeks."], answer: 2, hint: "'SOLD OUT' means 0 items remaining.", explain: "'SOLD OUT' means all items have been sold and none remain for purchase." },
+      { id: "p2_7", type: "sign", svg: "sign7", q: "Look at the gallery notice. What does the sign say?", options: ["A. Visitors should turn off their cell phones when they are in the galleries.", "B. Visitors are allowed in the galleries with a cell phone.", "C. Visitors should turn off cell phones after visiting the galleries.", "D. Visitors should use their cell phones in the galleries."], answer: 0, hint: "'SWITCH OFF CELL PHONES BEFORE ENTERING GALLERIES'.", explain: "Visitors are requested to switch off their mobile phones before entering and while inside the galleries." },
+      { id: "p2_8", type: "sign", svg: "sign8", q: "Look at the road sign. What does the sign say?", options: ["A. The trucks aren’t allowed to move into this way.", "B. The trucks must turn on lights when moving.", "C. The black trucks must be allowed to move.", "D. The black trucks can’t move when lights are working."], answer: 0, hint: "Red prohibition circle over a truck icon.", explain: "A red circle with a diagonal slash over a truck means trucks are prohibited from entering this road." },
+
+      /* Part III: Error Correction (10 questions) */
+      { id: "p3_1", type: "mcq", q: "[Error Correction 1/10] Find the underlined part that needs correction:\n\"(A) <u>How</u> is (B) <u>the largest</u> (C) <u>minority group</u> (D) <u>in</u> Viet Nam? – It’s the Tay people.\"", options: ["A. How (→ Who / Which)", "B. the largest", "C. minority group", "D. in"], answer: 0, hint: "The answer 'It's the Tay people' names a group of people, not a manner.", explain: "'How' must be corrected to 'Who' or 'Which' because the answer identifies a specific ethnic group." },
+      { id: "p3_2", type: "mcq", q: "[Error Correction 2/10] Find the underlined part that needs correction:\n\"(A) <u>A</u> big (B) <u>stilt houses</u> (C) <u>stands</u> (D) <u>on</u> high posts.\"", options: ["A. A", "B. stilt houses (→ stilt house)", "C. stands", "D. on"], answer: 1, hint: "'A' + singular verb 'stands' requires a singular noun.", explain: "Because of the article 'A' and singular verb 'stands', 'stilt houses' must be singular: 'stilt house'." },
+      { id: "p3_3", type: "mcq", q: "[Error Correction 3/10] Find the underlined part that needs correction:\n\"The Lahu (A) <u>build</u> (B) <u>their</u> houses (C) <u>from</u> wood and wild banana (D) <u>leave</u>.\"", options: ["A. build", "B. their", "C. from", "D. leave (→ leaves)"], answer: 3, hint: "The plural noun of 'leaf' is needed here.", explain: "'leave' is a verb; the plural noun of 'leaf' is 'leaves' ('wild banana leaves')." },
+      { id: "p3_4", type: "mcq", q: "[Error Correction 4/10] Find the underlined part that needs correction:\n\"(A) <u>Much</u> people (B) <u>in</u> remote areas (C) <u>travel</u> (D) <u>on foot</u>.\"", options: ["A. Much (→ Many)", "B. in", "C. travel", "D. on foot"], answer: 0, hint: "'people' is a plural countable noun.", explain: "Use 'Many' (not 'Much') before plural countable nouns like 'people'." },
+      { id: "p3_5", type: "mcq", q: "[Error Correction 5/10] Find the underlined part that needs correction:\n\"(A) <u>Most</u> minority women (B) <u>weave</u> (C) <u>clothes</u> and do (D) <u>houseworks</u>.\"", options: ["A. Most", "B. weave", "C. clothes", "D. houseworks (→ housework)"], answer: 3, hint: "'housework' is an uncountable noun.", explain: "'housework' is uncountable and never takes '-s'." },
+      { id: "p3_6", type: "mcq", q: "[Error Correction 6/10] Find the underlined part that needs correction:\n\"In the mountains, (A) <u>there is</u> not (B) <u>many</u> (C) <u>land</u> for (D) <u>growing</u> crops.\"", options: ["A. there is", "B. many (→ much)", "C. land", "D. growing"], answer: 1, hint: "'land' is an uncountable noun.", explain: "Because 'land' is uncountable (and takes 'there is'), use 'much' instead of 'many'." },
+      { id: "p3_7", type: "mcq", q: "[Error Correction 7/10] Find the underlined part that needs correction:\n\"(A) <u>The worshipping</u> Kitchen Gods is a (B) <u>long-time</u> (C) <u>tradition</u> of (D) <u>the</u> Vietnamese.\"", options: ["A. The worshipping (→ Worshipping)", "B. long-time", "C. tradition", "D. the"], answer: 0, hint: "Gerund subject 'Worshipping Kitchen Gods' does not take 'The'.", explain: "When a gerund takes a direct object ('Kitchen Gods'), do not put 'The' before it: 'Worshipping Kitchen Gods...'." },
+      { id: "p3_8", type: "mcq", q: "[Error Correction 8/10] Find the underlined part that needs correction:\n\"Most families (A) <u>in</u> (B) <u>the Viet Nam</u> prepare offerings (C) <u>for</u> (D) <u>the</u> Kitchen Gods.\"", options: ["A. in", "B. the Viet Nam (→ Viet Nam)", "C. for", "D. the"], answer: 1, hint: "Country names like Viet Nam do not take 'the'.", explain: "Do not use 'the' before 'Viet Nam'." },
+      { id: "p3_9", type: "mcq", q: "[Error Correction 9/10] Find the underlined part that needs correction:\n\"If I (A) <u>am</u> free (B) <u>to choose</u> a topic, I (C) <u>would give</u> a presentation (D) <u>on</u> Alaska.\"", options: ["A. am", "B. to choose", "C. would give (→ will give)", "D. on"], answer: 2, hint: "First Conditional pairs 'If + Present Simple (am)' with 'will + V'.", explain: "To match the First Conditional ('If I am free...'), 'would give' (C) should be 'will give'." },
+      { id: "p3_10", type: "mcq", q: "[Error Correction 10/10] Find the underlined part that needs correction:\n\"Unless you (A) <u>don’t try</u>, you (B) <u>will</u> never know (C) <u>if</u> you can play (D) <u>football</u>.\"", options: ["A. don’t try (→ try)", "B. will", "C. if", "D. football"], answer: 0, hint: "'Unless' already carries a negative meaning.", explain: "'Unless' means 'If not', so 'don’t try' creates a double negative; change it to 'try'." }
+    ]
+  },
+
+  /* ==================== REALM 4: SYNONYMS, ANTONYMS & WORD FORMATION TEMPLE ==================== */
+  {
+    id: 3,
+    name: "Synonyms, Antonyms & Word Formation Temple",
+    shortName: "4. Lexicon & Word Form",
+    icon: "🏛️",
+    badge: "Word Alchemist",
+    pos: { x: 71, y: 62 },
+    color: "from-amber-500 to-orange-700",
+    topic: "Parts IV & VII: Opposite Meaning (Q1–Q9), Closest Meaning (Q1–Q10) & Word Formation (Q1–Q25)",
+    questions: [
+      /* Interactive True/False Checkpoints */
+      { id: "p4_tf1", type: "tf", q: "TRUE or FALSE: In 'Thai cloth is well-known for being unique, colorful and strong', the word OPPOSITE in meaning to 'unique' is 'common'.", answer: true, hint: "'unique' = one of a kind; 'common' = ordinary/widespread.", explain: "TRUE! 'Unique' means rare or one of a kind, so its direct antonym is 'common'." },
+      { id: "p4_tf2", type: "tf", q: "TRUE or FALSE: In 'Our action can have a significant impact on the environment', the word CLOSEST in meaning to 'impact' is 'weakness'.", answer: false, hint: "'impact' means strong influence or effect.", explain: "FALSE! 'Impact' is closest in meaning to 'effect' (not 'weakness')." },
+
+      /* Part IV-A: Antonyms (OPPOSITE - 9 questions) */
+      { id: "p4_opp1", type: "mcq", q: "[OPPOSITE Meaning 1/9] We don’t mind listening to <u>classical</u> music.", options: ["A. loud", "B. popular", "C. gentle", "D. contemporary"], answer: 3, hint: "'classical' = traditional/old-style; opposite = modern/present-day.", explain: "'contemporary' (modern/present-day) is the opposite of 'classical'." },
+      { id: "p4_opp2", type: "mcq", q: "[OPPOSITE Meaning 2/9] Thai cloth is well-known for being <u>unique</u>, colorful and strong.", options: ["A. common", "B. typical", "C. rare", "D. special"], answer: 0, hint: "Opposite of one-of-a-kind.", explain: "'common' is the opposite of 'unique'." },
+      { id: "p4_opp3", type: "mcq", q: "[OPPOSITE Meaning 3/9] Because Jack <u>defaulted on</u> his loan, the bank took him to court.", options: ["A. failed to pay", "B. paid in full", "C. was paid much money", "D. had a bad personality"], answer: 1, hint: "'default on a loan' = fail to pay money owed.", explain: "'defaulted on' means failed to pay; the opposite is 'paid in full'." },
+      { id: "p4_opp4", type: "mcq", q: "[OPPOSITE Meaning 4/9] I clearly remember talking to him in a <u>chance</u> meeting last summer.", options: ["A. unplanned", "B. deliberate", "C. accidental", "D. unintentional"], answer: 1, hint: "'chance meeting' = accidental/unplanned meeting.", explain: "'chance' means accidental; its opposite is 'deliberate' (planned/intentional)." },
+      { id: "p4_opp5", type: "mcq", q: "[OPPOSITE Meaning 5/9] The International Organizations are going to be in a <u>temporary</u> way in the country.", options: ["A. soak", "B. complicated", "C. permanent", "D. guess"], answer: 2, hint: "'temporary' = lasting only a short time.", explain: "'permanent' (lasting forever) is the opposite of 'temporary'." },
+      { id: "p4_opp6", type: "mcq", q: "[OPPOSITE Meaning 6/9] She had a <u>cozy</u> little apartment in Boston.", options: ["A. uncomfortable", "B. warm", "C. lazy", "D. dirty"], answer: 0, hint: "'cozy' = warm, comfortable, and relaxing.", explain: "'uncomfortable' is the opposite of 'cozy'." },
+      { id: "p4_opp7", type: "mcq", q: "[OPPOSITE Meaning 7/9] Fruit and vegetables grew in <u>abundance</u> on the island. The islanders even exported the surplus.", options: ["A. large quantity", "B. small quantity", "C. excess", "D. sufficiency"], answer: 1, hint: "'abundance' = a very large quantity.", explain: "'small quantity' is the opposite of 'abundance'." },
+      { id: "p4_opp8", type: "mcq", q: "[OPPOSITE Meaning 8/9] The Grand Canyon is a <u>vast</u> and stunning natural wonder that attracts millions of visitors each year.", options: ["A. infinite", "B. great", "C. wide", "D. limited"], answer: 3, hint: "'vast' = extremely huge/immense.", explain: "'limited' is the opposite of 'vast'." },
+      { id: "p4_opp9", type: "mcq", q: "[OPPOSITE Meaning 9/9] Population growth rates <u>vary</u> among regions and even among countries within the same region.", options: ["A. restrain", "B. stay unchanged", "C. remain unstable", "D. fluctuate"], answer: 1, hint: "'vary' = change or differ.", explain: "'stay unchanged' is the opposite of 'vary'." },
+
+      /* Part IV-B: Synonyms (CLOSEST - 10 questions) */
+      { id: "p4_clo1", type: "mcq", q: "[CLOSEST Meaning 1/10] The teacher gave some <u>suggestions</u> on what could come out for the examination.", options: ["A. effects", "B. symptoms", "C. hints", "D. demonstrations"], answer: 2, hint: "Helpful clues or ideas.", explain: "'hints' is closest in meaning to 'suggestions'." },
+      { id: "p4_clo2", type: "mcq", q: "[CLOSEST Meaning 2/10] I’ll take the new job whose salary is <u>fantastic</u>.", options: ["A. reasonable", "B. acceptable", "C. pretty high", "D. wonderful"], answer: 3, hint: "Extremely good or amazing.", explain: "'wonderful' is closest in meaning to 'fantastic'." },
+      { id: "p4_clo3", type: "mcq", q: "[CLOSEST Meaning 3/10] I could see the finish line and thought I was <u>home and dry</u>.", options: ["A. hopeless", "B. hopeful", "C. successful", "D. unsuccessful"], answer: 2, hint: "Idiom meaning having safely achieved success.", explain: "'home and dry' means having completed something successfully ('successful')." },
+      { id: "p4_clo4", type: "mcq", q: "[CLOSEST Meaning 4/10] Our action can have a significant <u>impact</u> on the environment.", options: ["A. ignore", "B. effect", "C. weakness", "D. donation"], answer: 1, hint: "Collocation: have an impact/effect on.", explain: "'effect' is closest in meaning to 'impact'." },
+      { id: "p4_clo5", type: "mcq", q: "[CLOSEST Meaning 5/10] Around 150 B.C. the Greek astronomer Hipparchus developed a system to <u>classify</u> stars according to brightness.", options: ["A. record", "B. shine", "C. categorize", "D. diversify"], answer: 2, hint: "Group items by shared qualities.", explain: "'categorize' means to group or 'classify'." },
+      { id: "p4_clo6", type: "mcq", q: "[CLOSEST Meaning 6/10] Let’s wait here for her; I’m sure she’ll <u>turn up</u> before long.", options: ["A. arrive", "B. return", "C. enter", "D. visit"], answer: 0, hint: "Phrasal verb meaning 'appear or come'.", explain: "'turn up' means to 'arrive'." },
+      { id: "p4_clo7", type: "mcq", q: "[CLOSEST Meaning 7/10] Many young people do not <u>follow</u> the tradition of living with their parents.", options: ["A. break", "B. shatter", "C. sever", "D. pursue"], answer: 3, hint: "Continue or carry on a tradition.", explain: "'pursue' (continue/carry out) is closest in meaning to 'follow' here." },
+      { id: "p4_clo8", type: "mcq", q: "[CLOSEST Meaning 8/10] The <u>drought</u> was finally over as the fall brought in some welcome rain.", options: ["A. heatwave", "B. harvest", "C. summer", "D. aridity"], answer: 3, hint: "Prolonged lack of rain / extreme dryness.", explain: "'aridity' (extreme dryness/lack of water) is closest in meaning to 'drought'." },
+      { id: "p4_clo9", type: "mcq", q: "[CLOSEST Meaning 9/10] When their rent increased from 200 to 400 a month, they protested against such a <u>tremendous</u> increase.", options: ["A. light", "B. huge", "C. tiring", "D. difficult"], answer: 1, hint: "Doubling from 200 to 400 is enormous.", explain: "'huge' is closest in meaning to 'tremendous'." },
+      { id: "p4_clo10", type: "mcq", q: "[CLOSEST Meaning 10/10] If we had taken his <u>sage</u> advice, we wouldn’t be in so much trouble now.", options: ["A. willing", "B. sturdy", "C. wise", "D. eager"], answer: 2, hint: "'sage' = showing deep wisdom and good judgement.", explain: "'wise' is closest in meaning to 'sage'." },
+      { id: "p4_match", type: "match", q: "Lexicon Matching Trial: Match each vocabulary word from Part IV with its exact Synonym or Antonym!", pairs: [
+        { left: "temporary (Opposite)", right: "permanent" },
+        { left: "abundance (Opposite)", right: "small quantity" },
+        { left: "turn up (Closest)", right: "arrive" },
+        { left: "sage (Closest)", right: "wise" }
+      ], hint: "Recall your Part IV vocabulary challenges.", explain: "Great job! temporary ↔ permanent, abundance ↔ small quantity, turn up = arrive, sage = wise." },
+
+      /* Part VII: Word Formation (25 questions - Interactive Fill-in with Word Bank) */
+      { id: "p7_1", type: "fill", q: "[Word Form 1/25] I'm so ______________ about my trip. It's going to be amazing. (EXCITE)", answers: ["excited"], choices: ["excited", "exciting", "excitement", "excite"], hint: "Adjective ending in '-ed' describes how a person feels.", explain: "'excited' describes a person's feeling about an upcoming trip." },
+      { id: "p7_2", type: "fill", q: "[Word Form 2/25] Ao dai is our ______________ dress. We wear it every Monday at school. (TRADITION)", answers: ["traditional"], choices: ["traditional", "traditionally", "traditions", "tradition"], hint: "Adjective before the noun 'dress'.", explain: "'traditional' modifies the noun 'dress'." },
+      { id: "p7_3", type: "fill", q: "[Word Form 3/25] In Viet Nam, we usually wait for the ______________ person to sit down before we sit down. (OLD)", answers: ["oldest", "eldest", "oldest / eldest"], choices: ["oldest", "eldest", "older", "elder"], hint: "Superlative adjective after 'the' referring to age.", explain: "Both 'oldest' and 'eldest' are accepted after 'the' for the most senior person." },
+      { id: "p7_4", type: "fill", q: "[Word Form 4/25] After ______________ food from the plate, you should put it into your bowl before eating. (TAKE)", answers: ["taking"], choices: ["taking", "take", "taken", "took"], hint: "Preposition 'After' + V-ing.", explain: "After a preposition ('After'), use the gerund (-ing form): 'taking'." },
+      { id: "p7_5", type: "fill", q: "[Word Form 5/25] What is the ______________ between a custom and a tradition? (SIMILAR)", answers: ["similarity"], choices: ["similarity", "similarly", "similar", "similarities"], hint: "Singular noun after 'What is the ___'.", explain: "'similarity' is the noun form needed after 'the'." },
+      { id: "p7_6", type: "fill", q: "[Word Form 6/25] You should use both hands when giving and ______________ things. (RECEIVE)", answers: ["receiving"], choices: ["receiving", "receive", "received", "reception"], hint: "Parallel structure with 'giving and ___'.", explain: "Parallel with 'giving', use the gerund 'receiving'." },
+      { id: "p7_7", type: "fill", q: "[Word Form 7/25] In my family, the ______________ that has been passed down is eating together every Sunday. (TRADITIONAL)", answers: ["tradition"], choices: ["tradition", "traditional", "traditionally", "traditions"], hint: "Singular noun after 'the' + singular verb 'has been'.", explain: "'tradition' is the singular noun subject." },
+      { id: "p7_8", type: "fill", q: "[Word Form 8/25] When being ______________ to a Vietnamese home, you should bring gifts wrapped in brightly colored paper. (INVITE)", answers: ["invited"], choices: ["invited", "inviting", "invitation", "invite"], hint: "Passive form: 'being + Past Participle'.", explain: "'When being invited' uses the past participle 'invited'." },
+      { id: "p7_9", type: "fill", q: "[Word Form 9/25] The ______________ at our school’s anniversary was amazing. (PERFORM)", answers: ["performance"], choices: ["performance", "performer", "performing", "perform"], hint: "Noun after 'The' + singular verb 'was'.", explain: "'performance' is the singular noun referring to the show." },
+      { id: "p7_10", type: "fill", q: "[Word Form 10/25] It’s important to ______________ a healthy lifestyle by exercising regularly and eating a balanced diet. (MAINTENANCE)", answers: ["maintain"], choices: ["maintain", "maintaining", "maintained", "maintenance"], hint: "'It's important to + bare infinitive'.", explain: "After 'to', use the base verb 'maintain'." },
+      { id: "p7_11", type: "fill", q: "[Word Form 11/25] This ______________ is so awful. He makes me look so ugly in my wedding album! (PHOTO)", answers: ["photographer"], choices: ["photographer", "photography", "photograph", "photographic"], hint: "Noun referring to a person ('He makes me look...').", explain: "'photographer' is the person who takes photos." },
+      { id: "p7_12", type: "fill", q: "[Word Form 12/25] Many teenagers go through difficult ______________ due to parental pressure. (CHILD)", answers: ["childhood"], choices: ["childhood", "children", "childish", "childlike"], hint: "Noun meaning 'the period of being a child'.", explain: "'childhood' refers to the stage of life when one is young." },
+      { id: "p7_13", type: "fill", q: "[Word Form 13/25] In 2011, there was a massive ______________ in Japan. (EARTH)", answers: ["earthquake"], choices: ["earthquake", "earthly", "earthen", "earth"], hint: "Natural disaster that struck Japan in 2011.", explain: "'earthquake' is a sudden violent shaking of the ground." },
+      { id: "p7_14", type: "fill", q: "[Word Form 14/25] The visitors stood in silence, watching the traditional lion dance with deep ______________ for the performers’ skills. (ADMIRE)", answers: ["admiration"], choices: ["admiration", "admiring", "admirable", "admire"], hint: "Noun after the adjective 'deep'.", explain: "'deep admiration' requires the noun form 'admiration'." },
+      { id: "p7_15", type: "fill", q: "[Word Form 15/25] The film receives both positive and negative ______________ from the audience. (VIEW)", answers: ["reviews"], choices: ["reviews", "views", "viewers", "reviewing"], hint: "Plural noun meaning critical evaluations of a film.", explain: "'reviews' are critical opinions/evaluations of a movie." },
+      { id: "p7_16", type: "fill", q: "[Word Form 16/25] We can save many endangered animals if we stop ______________ hunting. (LEGAL)", answers: ["illegal"], choices: ["illegal", "legally", "illegally", "legal"], hint: "Negative adjective modifying 'hunting'.", explain: "'illegal' (against the law) modifies 'hunting'." },
+      { id: "p7_17", type: "fill", q: "[Word Form 17/25] The local people in Ta Van are kind and treat guests ______________. (HOSPITABLE)", answers: ["hospitably"], choices: ["hospitably", "hospitality", "hospitable", "hospital"], hint: "Adverb modifying the verb 'treat'.", explain: "'hospitably' is the adverb describing how they treat guests." },
+      { id: "p7_18", type: "fill", q: "[Word Form 18/25] Finding a balance between what humans and animals need will help prevent habitat ______________. (DESTROY)", answers: ["destruction"], choices: ["destruction", "destructive", "destroy", "destroyed"], hint: "Compound noun: 'habitat ___'.", explain: "'habitat destruction' uses the noun form 'destruction'." },
+      { id: "p7_19", type: "fill", q: "[Word Form 19/25] I had a great ______________ skydiving for the first time last weekend. (EXPERIENTIAL)", answers: ["experience"], choices: ["experience", "experienced", "experiential", "experiences"], hint: "Singular noun after 'a great ___'.", explain: "'experience' is the noun meaning an event or activity that affects you." },
+      { id: "p7_20", type: "fill", q: "[Word Form 20/25] After finishing college, I moved to a new city and learned to be more ______________, managing my own budget and making my own decisions. (DEPEND)", answers: ["independent"], choices: ["independent", "dependent", "independence", "independently"], hint: "Adjective meaning 'self-reliant / not relying on others'.", explain: "'independent' describes someone who manages on their own." },
+      { id: "p7_21", type: "fill", q: "[Word Form 21/25] Some cultures have a tradition of leading a ______________ lifestyle, moving from place to place to find food and water sources. (NOMAD)", answers: ["nomadic"], choices: ["nomadic", "nomad", "nomads", "nomadically"], hint: "Adjective modifying 'lifestyle'.", explain: "'nomadic' is the adjective describing a wandering lifestyle." },
+      { id: "p7_22", type: "fill", q: "[Word Form 22/25] The government is planning to ______________ the old historical sites in the city to attract more tourists and preserve the local heritage. (REVIVAL)", answers: ["revive"], choices: ["revive", "revival", "reviving", "revived"], hint: "'planning to + base verb'.", explain: "'revive' is the verb meaning to restore or bring back to life." },
+      { id: "p7_23", type: "fill", q: "[Word Form 23/25] Don’t worry about your travelling because the public transport here is convenient and ______________. (RELY)", answers: ["reliable"], choices: ["reliable", "reliably", "reliability", "rely"], hint: "Adjective parallel with 'convenient'.", explain: "'reliable' (dependable/trustworthy) is the adjective parallel with 'convenient'." },
+      { id: "p7_24", type: "fill", q: "[Word Form 24/25] The outdoor food markets in Singapore are fun and ______________ so when you go there you should try some food there. (AFFORD)", answers: ["affordable"], choices: ["affordable", "affordably", "afford", "affordability"], hint: "Adjective parallel with 'fun' (reasonably priced).", explain: "'affordable' means reasonably priced." },
+      { id: "p7_25", type: "fill", q: "[Word Form 25/25] Below Sa Pa are ______________ rice terraces in the endless valley. (PICTURE)", answers: ["picturesque"], choices: ["picturesque", "pictorial", "pictured", "pictures"], hint: "Adjective meaning 'visually charming, like a pretty picture'.", explain: "'picturesque' describes scenic, visually attractive landscapes." }
+    ]
+  },
+
+  /* ==================== REALM 5: DICTIONARY & SENTENCE TRANSFORMATION SUMMIT ==================== */
+  {
+    id: 4,
+    name: "Dictionary & Sentence Transformation Summit",
+    shortName: "5. Dictionary & Rewrite",
+    icon: "🏰",
+    badge: "Master Architect",
+    pos: { x: 88, y: 24 },
+    color: "from-rose-500 to-red-700",
+    topic: "Parts VIII & IX: Dictionary Entries (Q1–Q12) & Sentence Rewriting (Q1–Q20)",
+    questions: [
+      /* Part VIII: Dictionary Entry Collocations (12 items) */
+      { id: "p8_1", type: "fill", passage: "dict_sense", q: "[Dictionary Entry 1/12] Despite our laziness, we still _____________________ to revise the lessons when it comes to examination. (2–3 words)", answers: ["have the sense", "sense to revise"], choices: ["have the sense", "sense of humour", "sense of direction"], hint: "Check the 3rd example in the dictionary entry.", explain: "'have the sense (to do something)' means having good judgement to do what is sensible." },
+      { id: "p8_2", type: "fill", passage: "dict_sense", q: "[Dictionary Entry 2/12] Stephen has a very good _____________________. He always makes people laugh with his funny stories. (3 words)", answers: ["sense of humour"], choices: ["sense of humour", "sense of direction", "have the sense"], hint: "Ability to make people laugh.", explain: "'sense of humour' is the ability to appreciate or express humor." },
+      { id: "p8_3", type: "fill", passage: "dict_journey", q: "[Dictionary Entry 3/12] They _____________________ to Switzerland to visit their family for the holiday. (3 words)", answers: ["made the journey"], choices: ["made the journey", "safe journey", "on a journey"], hint: "Past tense of 'make the journey'.", explain: "'made the journey to Switzerland' fits the past context." },
+      { id: "p8_4", type: "fill", passage: "dict_journey", q: "[Dictionary Entry 4/12] Have a _____________________! I’m looking forward to hearing the stories of your wonderful trip. (2 words)", answers: ["safe journey"], choices: ["safe journey", "made the journey", "journey from"], hint: "Wishing someone a pleasant, safe trip.", explain: "'Have a safe journey!' is a common farewell wish to a traveler." },
+      { id: "p8_5", type: "fill", passage: "dict_experience", q: "[Dictionary Entry 5/12] Our team has a _____________________ in hosting events for big companies. (3 words)", answers: ["wealth of experience"], choices: ["wealth of experience", "hands-on experience", "previous experience"], hint: "Look at the final example in the entry.", explain: "'a wealth of experience' means a great amount of knowledge and skill." },
+      { id: "p8_6", type: "fill", passage: "dict_experience", q: "[Dictionary Entry 6/12] I prefer learning from _____________________ to learning theoretically in the classroom. (2 words)", answers: ["hands-on experience"], choices: ["hands-on experience", "wealth of experience", "by experience"], hint: "Practical learning by doing.", explain: "'hands-on experience' means practical experience gained directly by doing something." },
+      { id: "p8_7", type: "fill", passage: "dict_energy", q: "[Dictionary Entry 7/12] He felt _____________________ before the exam but tried to stay calm. (2 words)", answers: ["nervous energy"], choices: ["nervous energy", "full of energy", "any energy"], hint: "Energy produced by feeling anxious.", explain: "'nervous energy' is restless energy caused by nervousness." },
+      { id: "p8_8", type: "fill", passage: "dict_energy", q: "[Dictionary Entry 8/12] After a good night's sleep, she was _____________________ and ready to start her day. (3 words)", answers: ["full of energy"], choices: ["full of energy", "nervous energy", "considerable energy"], hint: "Having lots of enthusiasm and strength.", explain: "'full of energy' means very lively and energetic." },
+      { id: "p8_9", type: "fill", passage: "dict_fashion", q: "[Dictionary Entry 9/12] People believe that no matter what happens, jeans will never _____________________. (3 words)", answers: ["go out of fashion", "out of fashion"], choices: ["go out of fashion", "come into fashion", "in fashion"], hint: "Check the 3rd example in the entry.", explain: "'never go out of fashion' means they will always remain popular." },
+      { id: "p8_10", type: "fill", passage: "dict_fashion", q: "[Dictionary Entry 10/12] Have you ever thought that old fashion trends will _____________________ again? (3 words)", answers: ["come into fashion"], choices: ["come into fashion", "go out of fashion", "in fashion"], hint: "Become popular again.", explain: "'come into fashion' means to become fashionable or popular." },
+      { id: "p8_11", type: "fill", passage: "dict_organization", q: "[Dictionary Entry 11/12] My grandfather volunteers for a _____________________ that helps the homeless. (2 words)", answers: ["charitable organization"], choices: ["charitable organization", "efficient organization", "student organization"], hint: "An organization dedicated to helping people in need.", explain: "'a charitable organization' is a non-profit group helping those in need." },
+      { id: "p8_12", type: "fill", passage: "dict_organization", q: "[Dictionary Entry 12/12] The team's success was largely due to their _____________________ and teamwork. (2 words)", answers: ["efficient organization"], choices: ["efficient organization", "charitable organization", "internal organization"], hint: "Look at the 2nd example in the entry.", explain: "'efficient organization' means well-planned, effective management." },
+
+      /* Part IX: Sentence Transformation (20 items) */
+      { id: "p9_1", type: "drag", q: "[Rewrite 1/20] If Tom doesn’t finish his homework, his mother won’t let him watch TV. (Use 'Unless')", prefix: "→ Unless", tokens: ["Tom", "finishes", "his homework,", "his mother", "won’t let him", "watch TV."], answer: "Tom finishes his homework, his mother won’t let him watch TV.", hint: "Unless = If ... not (use affirmative 'finishes').", explain: "Unless Tom finishes his homework, his mother won’t let him watch TV." },
+      { id: "p9_2", type: "drag", q: "[Rewrite 2/20] Eat an apple every day, and you will be healthier. (Use 'If')", prefix: "→ If", tokens: ["you", "eat", "an apple", "every day,", "you will be", "healthier."], answer: "you eat an apple every day, you will be healthier.", hint: "Imperative + 'and' → First Conditional 'If you + V...'", explain: "If you eat an apple every day, you will be healthier." },
+      { id: "p9_3", type: "drag", q: "[Rewrite 3/20] If I can’t do it by myself, I will call you for help. (Use 'Unless')", prefix: "→ Unless", tokens: ["I", "can", "do it", "by myself,", "I will call you", "for help."], answer: "I can do it by myself, I will call you for help.", hint: "Replace 'If I can't' with 'Unless I can'.", explain: "Unless I can do it by myself, I will call you for help." },
+      { id: "p9_4", type: "drag", q: "[Rewrite 4/20] Eating vegetables is good for your health.", prefix: "→ It is", tokens: ["good", "for", "your health", "to eat", "vegetables."], answer: "good for your health to eat vegetables.", hint: "V-ing + is + adj → It is + adj + to-V.", explain: "It is good for your health to eat vegetables." },
+      { id: "p9_5", type: "drag", q: "[Rewrite 5/20] Some people find it difficult to live a nomadic life.", prefix: "→ It’s", tokens: ["difficult", "for some people", "to live", "a nomadic life."], answer: "difficult for some people to live a nomadic life.", hint: "S + find it + adj + to-V → It's + adj + for O + to-V.", explain: "It’s difficult for some people to live a nomadic life." },
+      { id: "p9_6", type: "drag", q: "[Rewrite 6/20] Don’t tell your parents. They will be very disappointed.", prefix: "→ If", tokens: ["you", "tell", "your parents,", "they will be", "very disappointed."], answer: "you tell your parents, they will be very disappointed.", hint: "If you do the opposite (tell them), they will be disappointed.", explain: "If you tell your parents, they will be very disappointed." },
+      { id: "p9_7", type: "drag", q: "[Rewrite 7/20] You need to study hard for your exams; otherwise, you won’t pass.", prefix: "→ Unless", tokens: ["you", "study hard", "for your exams,", "you", "won’t pass."], answer: "you study hard for your exams, you won’t pass.", hint: "Unless + affirmative Present Simple, S + won't + V.", explain: "Unless you study hard for your exams, you won’t pass." },
+      { id: "p9_8", type: "drag", q: "[Rewrite 8/20] It is fascinating for visitors to explore the traditional customs of the Tay people.", prefix: "→ Exploring", tokens: ["the traditional customs", "of the Tay people", "is fascinating", "for visitors."], answer: "the traditional customs of the Tay people is fascinating for visitors.", hint: "Turn 'to explore...' into a Gerund subject 'Exploring...'.", explain: "Exploring the traditional customs of the Tay people is fascinating for visitors." },
+      { id: "p9_9", type: "drag", q: "[Rewrite 9/20] Don’t forget to set your alarm clock, or you will be late for work.", prefix: "→ If", tokens: ["you", "forget", "to set", "your alarm clock,", "you will be", "late for work."], answer: "you forget to set your alarm clock, you will be late for work.", hint: "Don't forget + or → If you forget...", explain: "If you forget to set your alarm clock, you will be late for work." },
+      { id: "p9_10", type: "drag", q: "[Rewrite 10/20] She likes socializing with friends more than watching TV. (Use 'prefer')", prefix: "→ She", tokens: ["prefers", "socializing", "with friends", "to", "watching TV."], answer: "prefers socializing with friends to watching TV.", hint: "Structure: prefer + V-ing + TO + V-ing.", explain: "She prefers socializing with friends to watching TV." },
+      { id: "p9_11", type: "drag", q: "[Rewrite 11/20] It’s a good idea for students to study carefully before term tests. (Use 'should')", prefix: "→ Students", tokens: ["should", "study", "carefully", "before", "term tests."], answer: "should study carefully before term tests.", hint: "It's a good idea for S to V → S + should + V.", explain: "Students should study carefully before term tests." },
+      { id: "p9_12", type: "drag", q: "[Rewrite 12/20] I think we should visit flower villages to watch the blooming flowers. (Use 'idea')", prefix: "→ It’s", tokens: ["a good idea", "for us", "to visit", "flower villages", "to watch the blooming flowers."], answer: "a good idea for us to visit flower villages to watch the blooming flowers.", hint: "I think we should V → It's a good idea (for us) to V.", explain: "It’s a good idea (for us) to visit flower villages to watch the blooming flowers." },
+      { id: "p9_13", type: "drag", q: "[Rewrite 13/20] Young weavers don’t weave silk as skillfully as artisans in the village.", prefix: "→ Artisans", tokens: ["in the village", "weave silk", "more skillfully", "than", "young weavers."], answer: "in the village weave silk more skillfully than young weavers.", hint: "Comparative of long adverb: 'more skillfully than'.", explain: "Artisans in the village weave silk more skillfully than young weavers." },
+      { id: "p9_14", type: "drag", q: "[Rewrite 14/20] A sports car goes faster than an ordinary one.", prefix: "→ An ordinary car", tokens: ["goes", "more slowly", "than", "a sports one."], answer: "goes more slowly than a sports one.", hint: "Opposite comparative adverb of 'faster' is 'more slowly'.", explain: "An ordinary car goes more slowly than a sports one." },
+      { id: "p9_15", type: "drag", q: "[Rewrite 15/20] Mr. Mike is a more careful taxi driver than Mr. Pat.", prefix: "→ Mr. Mike", tokens: ["drives", "the taxi", "more carefully", "than", "Mr. Pat does."], answer: "drives the taxi more carefully than Mr. Pat does.", hint: "Adjective 'more careful' + noun 'driver' → verb 'drives' + adverb 'more carefully'.", explain: "Mr. Mike drives the taxi more carefully than Mr. Pat does." },
+      { id: "p9_16", type: "drag", q: "[Rewrite 16/20] The Hoa Ban Festival takes place in Lai Chau. (Make Yes/No Question)", prefix: "→ Does", tokens: ["the Hoa Ban Festival", "take place", "in Lai Chau?"], answer: "the Hoa Ban Festival take place in Lai Chau?", hint: "Does + singular subject + bare infinitive ('take place')?", explain: "Does the Hoa Ban Festival take place in Lai Chau?" },
+      { id: "p9_17", type: "drag", q: "[Rewrite 17/20] Most minority women <u>weave clothes and do housework</u>. (Make question for the underlined part)", prefix: "→ What", tokens: ["do", "most minority women", "do?"], answer: "do most minority women do?", hint: "Asking about actions: What + do + S + do?", explain: "What do most minority women do?" },
+      { id: "p9_18", type: "drag", q: "[Rewrite 18/20] There’s a tradition that Vietnamese people worship their ancestors. (Use 'follow')", prefix: "→ Vietnamese people", tokens: ["follow", "the tradition of", "worshipping", "their ancestors."], answer: "follow the tradition of worshipping their ancestors.", hint: "Collocation: 'follow the tradition of + V-ing'.", explain: "Vietnamese people follow the tradition of worshipping their ancestors." },
+      { id: "p9_19", type: "drag", q: "[Rewrite 19/20] John will be at work. He won’t go with us to our village.", prefix: "→ If", tokens: ["John", "is at work,", "he won’t go", "with us", "to our village."], answer: "John is at work, he won’t go with us to our village.", hint: "First Conditional: If + Present Simple ('is'), S + won't + V.", explain: "If John is at work, he won’t go with us to our village." },
+      { id: "p9_20", type: "drag", q: "[Rewrite 20/20] Jayden doesn’t speak English as fluently as Hans. (Use 'than')", prefix: "→ Hans", tokens: ["speaks English", "more fluently", "than", "Jayden."], answer: "speaks English more fluently than Jayden.", hint: "Comparative adverb: 'speaks English more fluently than Jayden.'", explain: "Hans speaks English more fluently than Jayden." }
+    ]
+  }
+];
+
+/* ============================================================================
+   4. GAME STATE MANAGEMENT
+   ============================================================================ */
+const state = {
+  mode: 'student', // 'student' | 'teacher'
+  coins: 100,
+  xp: 0,
+  inventory: { spyglass: 1, hint: 2, doublexp: 0 },
+  unlockedRealms: [true, false, false, false, false],
+  attemptedQuestions: {}, // { questionId: { correct: boolean, userAnswer: string } }
+  completedQuestions: {}, // { questionId: true }
+  badgesEarned: {}, // { realmId: true }
+  chestSpunRealms: {}, // { realmId: true }
+  finalSummaryFilter: 'all',
+  currentRealmId: 0,
+  currentQIndex: 0,
+  questionLocked: false,
+  wheelAngle: 0,
+  wheelSpinning: false,
+  dragSelected: [],
+  matchState: { leftSelected: null, matchedPairs: [] },
+  teamScores: { A: 0, B: 0 },
+  timerInterval: null,
+  timerSeconds: 30
+};
+
+/* ============================================================================
+   5. INITIALIZATION, MODES & 3D MAP RENDERING
+   ============================================================================ */
+function startGame(selectedMode) {
+  SoundFX.click();
+  state.mode = selectedMode;
+  const stage = document.getElementById('app-stage');
+  const badge = document.getElementById('hud-mode-badge');
+  const studentStats = document.getElementById('hud-student-stats');
+  const teacherStats = document.getElementById('hud-teacher-stats');
+  const unlockBtn = document.getElementById('btn-unlock-all');
+
+  if (selectedMode === 'teacher') {
+    stage.classList.add('tv-mode');
+    badge.textContent = 'Teacher TV';
+    badge.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-amber-500 text-slate-950 uppercase';
+    studentStats.classList.add('hidden');
+    teacherStats.classList.remove('hidden');
+    teacherStats.classList.add('flex');
+    unlockBtn.classList.remove('hidden');
+    state.unlockedRealms = [true, true, true, true, true];
+  } else {
+    stage.classList.remove('tv-mode');
+    badge.textContent = 'Student';
+    badge.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-emerald-600 text-white uppercase';
+    teacherStats.classList.add('hidden');
+    teacherStats.classList.remove('flex');
+    studentStats.classList.remove('hidden');
+    unlockBtn.classList.add('hidden');
+  }
+
+  document.getElementById('screen-start').classList.add('hidden');
+  renderMap();
+  updateHUD();
+}
+
+function returnToTitle() {
+  SoundFX.click();
+  stopTimer();
+  document.getElementById('screen-challenge').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+}
+
+function toggleFullscreen() {
+  SoundFX.click();
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function unlockAllRealms() {
+  SoundFX.coin();
+  state.unlockedRealms = [true, true, true, true, true];
+  renderMap();
+}
+
+function renderMap() {
+  const container = document.getElementById('islands-container');
+  container.innerHTML = '';
+
+  let totalQuestions = 0;
+  let totalAttempted = 0;
+
+  REALMS.forEach((realm, idx) => {
+    const unlocked = state.unlockedRealms[idx];
+    const qTotal = realm.questions.length;
+    const qDone = realm.questions.filter(q => !!state.attemptedQuestions[q.id]).length;
+    const qCorrect = realm.questions.filter(q => !!state.completedQuestions[q.id]).length;
+    const isCleared = qDone === qTotal && qTotal > 0;
+
+    totalQuestions += qTotal;
+    totalAttempted += qDone;
+
+    const node = document.createElement('div');
+    node.className = `island-node ${unlocked ? 'unlocked' : 'locked'}`;
+    node.style.left = realm.pos.x + '%';
+    node.style.top = realm.pos.y + '%';
+
+    node.innerHTML = `
+      <div class="flex flex-col items-center">
+        <div class="mb-1 text-2xl sm:text-3xl ${isCleared ? 'chest-glow' : ''}">
+          ${isCleared ? '👑' : (unlocked ? '🧰' : '🔒')}
+        </div>
+        <div class="island-base bg-gradient-to-br ${realm.color} text-white rounded-3xl px-4 py-3 text-center min-w-[148px] sm:min-w-[175px]">
+          <div class="text-3xl sm:text-4xl mb-0.5">${realm.icon}</div>
+          <div class="font-display font-bold text-xs sm:text-sm leading-tight">${realm.shortName}</div>
+          <div class="mt-1 inline-block px-2 py-0.5 rounded-full bg-black/30 text-[11px] font-extrabold">
+            ${qDone}/${qTotal} Done • ${qCorrect} ✓
+          </div>
+        </div>
+      </div>
+    `;
+
+    node.onclick = () => {
+      if (!unlocked) {
+        SoundFX.wrong();
+        return;
+      }
+      SoundFX.click();
+      const avatar = document.getElementById('explorer-avatar');
+      avatar.style.left = realm.pos.x + '%';
+      avatar.style.top = realm.pos.y + '%';
+      setTimeout(() => openRealm(idx, 0), 320);
+    };
+
+    container.appendChild(node);
+  });
+
+  const pct = totalQuestions > 0 ? Math.round((totalAttempted / totalQuestions) * 100) : 0;
+  document.getElementById('overall-progress-bar').style.width = pct + '%';
+  document.getElementById('overall-progress-text').textContent = `${totalAttempted} / ${totalQuestions} Completed (${pct}%)`;
+}
+
+/* ============================================================================
+   6. CHALLENGE ARENA & QUESTION RENDERING
+   ============================================================================ */
+function openRealm(realmId, startQIdx = 0) {
+  state.currentRealmId = realmId;
+  const realm = REALMS[realmId];
+
+  // If opening from map (startQIdx === 0), jump to first unattempted question if any remain
+  if (startQIdx === 0) {
+    const firstUnattempted = realm.questions.findIndex(q => !state.attemptedQuestions[q.id]);
+    state.currentQIndex = firstUnattempted !== -1 ? firstUnattempted : 0;
+  } else {
+    state.currentQIndex = startQIdx;
+  }
+
+  document.getElementById('ch-land-icon').textContent = realm.icon;
+  document.getElementById('ch-land-title').textContent = realm.name;
+  document.getElementById('ch-topic-sub').textContent = realm.topic;
+  document.getElementById('hud-subtitle').textContent = `${realm.name} • Active Challenge`;
+
+  const teacherTimer = document.getElementById('teacher-timer-box');
+  const teacherControls = document.getElementById('teacher-challenge-controls');
+  const studentPowerups = document.getElementById('student-powerups');
+
+  if (state.mode === 'teacher') {
+    teacherTimer.classList.remove('hidden');
+    teacherTimer.classList.add('flex');
+    teacherControls.classList.remove('hidden');
+    teacherControls.classList.add('flex');
+    studentPowerups.classList.add('hidden');
+  } else {
+    teacherTimer.classList.add('hidden');
+    teacherTimer.classList.remove('flex');
+    teacherControls.classList.add('hidden');
+    teacherControls.classList.remove('flex');
+    studentPowerups.classList.remove('hidden');
+  }
+
+  document.getElementById('screen-challenge').classList.remove('hidden');
+  renderQuestion();
+}
+
+function closeChallengeScreen() {
+  SoundFX.click();
+  stopTimer();
+  document.getElementById('screen-challenge').classList.add('hidden');
+  document.getElementById('hud-subtitle').textContent = 'Grade 8 Grammar Revision • Map Overview';
+  renderMap();
+  updateHUD();
+}
+
+function renderQuestion() {
+  stopTimer();
+  const realm = REALMS[state.currentRealmId];
+  const q = realm.questions[state.currentQIndex];
+  const existingAttempt = state.attemptedQuestions[q.id];
+  state.questionLocked = !!existingAttempt;
+
+  document.getElementById('ch-q-index').textContent = state.currentQIndex + 1;
+  document.getElementById('ch-q-total').textContent = realm.questions.length;
+
+  const doneInRealm = realm.questions.filter(item => !!state.completedQuestions[item.id]).length;
+  document.getElementById('ch-realm-score').textContent = `${doneInRealm} / ${realm.questions.length}`;
+
+  const typeLabels = {
+    mcq: 'Multiple Choice',
+    sign: 'Road Sign / Notice',
+    tf: 'True / False',
+    fill: 'Fill in the Blank',
+    drag: 'Sentence Rewrite Builder',
+    match: 'Lexicon Matching'
+  };
+  document.getElementById('ch-type-badge').textContent = typeLabels[q.type] || 'Challenge';
+
+  // Dictionary Reference Box
+  const passageBox = document.getElementById('ch-passage-box');
+  if (q.passage && PASSAGES[q.passage]) {
+    passageBox.classList.remove('hidden');
+    document.getElementById('ch-passage-content').innerHTML = PASSAGES[q.passage];
+  } else {
+    passageBox.classList.add('hidden');
+  }
+
+  // Visual Sign SVG Box
+  const visualBox = document.getElementById('ch-visual-box');
+  if (q.svg && SIGN_SVGS[q.svg]) {
+    visualBox.classList.remove('hidden');
+    visualBox.innerHTML = SIGN_SVGS[q.svg];
+  } else {
+    visualBox.classList.add('hidden');
+    visualBox.innerHTML = '';
+  }
+
+  // Prompt & Hint Reset
+  document.getElementById('ch-question-text').innerHTML = q.q.replace(/\n/g, '<br>');
+  document.getElementById('ch-hint-banner').classList.add('hidden');
+  document.getElementById('ch-feedback-box').classList.add('hidden');
+
+  const container = document.getElementById('ch-interaction-area');
+  container.innerHTML = '';
+
+  if (q.type === 'mcq' || q.type === 'sign') {
+    renderMCQ(q, container);
+  } else if (q.type === 'tf') {
+    renderTrueFalse(q, container);
+  } else if (q.type === 'fill') {
+    renderFillBlank(q, container);
+  } else if (q.type === 'drag') {
+    renderDragBuilder(q, container);
+  } else if (q.type === 'match') {
+    renderMatching(q, container);
+  }
+
+  // If already attempted (single-attempt rule), lock inputs and display stored outcome
+  if (existingAttempt) {
+    lockQuestionInputs();
+    showLockedFeedback(existingAttempt.correct, getOfficialAnswerSummary(q), q.explain);
+  }
+}
+
+/* --- 7A. Multiple Choice & Sign Questions --- */
+function renderMCQ(q, container) {
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tv-option btn-3d text-left bg-white hover:bg-amber-100 border-2 border-slate-300 rounded-2xl px-4 py-3.5 font-extrabold text-slate-800 text-base sm:text-lg transition';
+    btn.innerHTML = optText;
+    btn.onclick = () => selectMCQOption(idx, btn, grid);
+    grid.appendChild(btn);
+  });
+
+  container.appendChild(grid);
+}
+
+function selectMCQOption(selectedIdx, btnEl, gridEl) {
+  if (state.questionLocked) return;
+  const q = REALMS[state.currentRealmId].questions[state.currentQIndex];
+  const buttons = Array.from(gridEl.querySelectorAll('button'));
+
+  if (selectedIdx === q.answer) {
+    btnEl.classList.remove('bg-white', 'border-slate-300');
+    btnEl.classList.add('bg-emerald-500', 'border-emerald-700', 'text-white');
+    handleAnswerResult(true, q.explain, q.options[selectedIdx]);
+  } else {
+    btnEl.classList.remove('bg-white', 'border-slate-300');
+    btnEl.classList.add('bg-rose-500', 'border-rose-700', 'text-white');
+    buttons[q.answer].classList.remove('bg-white', 'border-slate-300');
+    buttons[q.answer].classList.add('bg-emerald-500', 'border-emerald-700', 'text-white');
+    handleAnswerResult(false, q.explain, q.options[selectedIdx]);
+  }
+}
+
+/* --- 7B. True / False --- */
+function renderTrueFalse(q, container) {
+  const wrap = document.createElement('div');
+  wrap.className = 'grid grid-cols-2 gap-4 max-w-xl mx-auto';
+  [
+    { label: '✅ TRUE', val: true, cls: 'from-emerald-500 to-teal-600' },
+    { label: '❌ FALSE', val: false, cls: 'from-rose-500 to-red-600' }
+  ].forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = `btn-3d bg-gradient-to-r ${item.cls} text-white font-display font-extrabold text-xl sm:text-2xl py-5 rounded-2xl shadow-lg`;
+    btn.textContent = item.label;
+    btn.onclick = () => {
+      if (state.questionLocked) return;
+      wrap.querySelectorAll('button').forEach(b => b.disabled = true);
+      handleAnswerResult(item.val === q.answer, q.explain, item.val ? 'TRUE' : 'FALSE');
+    };
+    wrap.appendChild(btn);
+  });
+  container.appendChild(wrap);
+}
+
+/* --- 7C. Fill-in-the-Blank (Word Form & Dictionary Collocations) --- */
+function renderFillBlank(q, container) {
+  const box = document.createElement('div');
+  box.className = 'bg-white border-2 border-amber-300 rounded-2xl p-4 sm:p-5 max-w-2xl mx-auto shadow-sm';
+
+  // Quick Word Bank Chips for smooth touch/TV interaction
+  let chipsHTML = '';
+  if (q.choices && q.choices.length) {
+    chipsHTML = `
+      <div class="mb-3">
+        <div class="text-xs font-extrabold text-slate-500 uppercase mb-1.5">Tap a word chip or type your answer below:</div>
+        <div class="flex flex-wrap gap-2">
+          ${q.choices.map(c => `<button type="button" onclick="fillInputFromChip('${c.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-300 border border-amber-400 font-bold text-slate-900 text-sm transition">${c}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  box.innerHTML = `
+    ${chipsHTML}
+    <div class="flex flex-col sm:flex-row gap-2.5">
+      <input id="fill-input" type="text" placeholder="Type your answer here..." autocomplete="off"
+        class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none font-bold text-lg text-slate-900"
+        onkeydown="if(event.key==='Enter') checkFillBlank()" />
+      <button onclick="checkFillBlank()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-6 py-3 rounded-xl text-base">
+        Check Answer ✓
+      </button>
+    </div>
+  `;
+  container.appendChild(box);
+  setTimeout(() => {
+    const inp = document.getElementById('fill-input');
+    if (inp && state.mode === 'student') inp.focus();
+  }, 80);
+}
+
+function fillInputFromChip(val) {
+  SoundFX.click();
+  const inp = document.getElementById('fill-input');
+  if (inp) inp.value = val;
+}
+
+function checkFillBlank() {
+  if (state.questionLocked) return;
+  const q = REALMS[state.currentRealmId].questions[state.currentQIndex];
+  const inp = document.getElementById('fill-input');
+  if (!inp) return;
+  const rawInput = inp.value.trim().replace(/\s+/g, ' ');
+  const userVal = rawInput.toLowerCase();
+  if (!userVal) return;
+
+  const isCorrect = q.answers.some(ans => ans.toLowerCase().trim() === userVal);
+  lockQuestionInputs();
+  handleAnswerResult(isCorrect, q.explain, rawInput);
+}
+
+/* --- 7D. Drag & Drop / Tap-to-Order Sentence Builder --- */
+function renderDragBuilder(q, container) {
+  state.dragSelected = [];
+  const shuffled = [...q.tokens].sort(() => Math.random() - 0.5);
+
+  const box = document.createElement('div');
+  box.className = 'bg-white border-2 border-rose-300 rounded-2xl p-4 sm:p-5 shadow-sm';
+  box.innerHTML = `
+    <div class="text-xs font-extrabold text-rose-700 uppercase mb-2">Tap or drag the phrase blocks in order to complete the rewritten sentence:</div>
+    <div id="drag-dropzone" class="min-h-[64px] p-3 rounded-xl bg-amber-50 border-2 border-dashed border-amber-400 flex flex-wrap items-center gap-2 mb-4"
+         ondragover="event.preventDefault()" ondrop="handleDropZone(event)">
+      <span class="font-extrabold text-indigo-800 text-base sm:text-lg">${q.prefix}</span>
+      <span id="drag-placeholder" class="text-slate-400 text-sm italic">Click or drag blocks here...</span>
+    </div>
+    <div id="drag-bank" class="flex flex-wrap gap-2 mb-4">
+      ${shuffled.map((tok, i) => `
+        <button type="button" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${i}')"
+          data-idx="${i}" data-token="${tok.replace(/"/g, '&quot;')}"
+          onclick="toggleDragToken(this)"
+          class="word-chip btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-2 rounded-xl text-sm sm:text-base">
+          ${tok}
+        </button>
+      `).join('')}
+    </div>
+    <div class="flex items-center justify-between">
+      <button type="button" onclick="renderQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-slate-700 text-xs sm:text-sm">
+        ↺ Reset Blocks
+      </button>
+      <button type="button" onclick="checkDragSentence()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-6 py-2.5 rounded-xl text-sm sm:text-base">
+        Verify Sentence ✓
+      </button>
+    </div>
+  `;
+  container.appendChild(box);
+}
+
+function toggleDragToken(btn) {
+  SoundFX.click();
+  const dropzone = document.getElementById('drag-dropzone');
+  const bank = document.getElementById('drag-bank');
+  const placeholder = document.getElementById('drag-placeholder');
+
+  if (btn.parentElement === bank) {
+    dropzone.appendChild(btn);
+    btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+    btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+  } else {
+    bank.appendChild(btn);
+    btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+    btn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+  }
+
+  const placed = dropzone.querySelectorAll('button');
+  placeholder.style.display = placed.length > 0 ? 'none' : 'inline';
+}
+
+function handleDropZone(e) {
+  e.preventDefault();
+  const idx = e.dataTransfer.getData('text/plain');
+  const btn = document.querySelector(`#drag-bank button[data-idx="${idx}"]`);
+  if (btn) toggleDragToken(btn);
+}
+
+function checkDragSentence() {
+  if (state.questionLocked) return;
+  const q = REALMS[state.currentRealmId].questions[state.currentQIndex];
+  const dropzone = document.getElementById('drag-dropzone');
+  const placed = Array.from(dropzone.querySelectorAll('button')).map(b => b.dataset.token);
+  const built = placed.join(' ').trim();
+  if (!built) return;
+
+  lockQuestionInputs();
+  const isCorrect = built.toLowerCase() === q.answer.toLowerCase();
+  handleAnswerResult(isCorrect, q.explain, `${q.prefix} ${built}`);
+}
+
+/* --- 7E. Matching Pairs Challenge --- */
+function renderMatching(q, container) {
+  state.matchState = { leftSelected: null, matchedPairs: [] };
+  const rights = [...q.pairs.map(p => p.right)].sort(() => Math.random() - 0.5);
+
+  const box = document.createElement('div');
+  box.className = 'grid grid-cols-2 gap-4 max-w-3xl mx-auto';
+  box.innerHTML = `
+    <div id="match-left" class="space-y-2.5">
+      ${q.pairs.map((p, i) => `
+        <button type="button" data-left="${p.left}" onclick="selectMatchLeft(this)"
+          class="btn-3d w-full text-left bg-white hover:bg-amber-100 border-2 border-slate-300 rounded-xl p-3 font-extrabold text-slate-800 text-sm sm:text-base">
+          ${p.left}
+        </button>
+      `).join('')}
+    </div>
+    <div id="match-right" class="space-y-2.5">
+      ${rights.map(r => `
+        <button type="button" data-right="${r}" onclick="selectMatchRight(this)"
+          class="btn-3d w-full text-left bg-white hover:bg-sky-100 border-2 border-slate-300 rounded-xl p-3 font-extrabold text-indigo-800 text-sm sm:text-base">
+          ${r}
+        </button>
+      `).join('')}
+    </div>
+  `;
+  container.appendChild(box);
+}
+
+function selectMatchLeft(btn) {
+  SoundFX.click();
+  document.querySelectorAll('#match-left button').forEach(b => b.classList.remove('ring-4', 'ring-amber-400', 'bg-amber-100'));
+  btn.classList.add('ring-4', 'ring-amber-400', 'bg-amber-100');
+  state.matchState.leftSelected = btn;
+}
+
+function selectMatchRight(btn) {
+  if (state.questionLocked) return;
+  const leftBtn = state.matchState.leftSelected;
+  if (!leftBtn) return;
+
+  const q = REALMS[state.currentRealmId].questions[state.currentQIndex];
+  const pair = q.pairs.find(p => p.left === leftBtn.dataset.left);
+
+  if (pair && pair.right === btn.dataset.right) {
+    SoundFX.coin();
+    leftBtn.disabled = true;
+    btn.disabled = true;
+    leftBtn.className = 'w-full text-left bg-emerald-500 text-white border-2 border-emerald-700 rounded-xl p-3 font-extrabold text-sm sm:text-base';
+    btn.className = 'w-full text-left bg-emerald-500 text-white border-2 border-emerald-700 rounded-xl p-3 font-extrabold text-sm sm:text-base';
+    state.matchState.leftSelected = null;
+    state.matchState.matchedPairs.push(pair.left);
+
+    if (state.matchState.matchedPairs.length === q.pairs.length) {
+      const summary = q.pairs.map(p => `${p.left} → ${p.right}`).join(' | ');
+      handleAnswerResult(true, q.explain, summary);
+    }
+  } else {
+    // Strict single-attempt: a mismatched pair immediately locks the matching challenge
+    SoundFX.wrong();
+    leftBtn.classList.remove('ring-4', 'ring-amber-400', 'bg-amber-100');
+    leftBtn.classList.add('bg-rose-500', 'text-white', 'border-rose-700');
+    btn.classList.add('bg-rose-500', 'text-white', 'border-rose-700');
+    lockQuestionInputs();
+    handleAnswerResult(false, q.explain, `${leftBtn.dataset.left} → ${btn.dataset.right} (Mismatched)`);
+  }
+}
+
+function lockQuestionInputs() {
+  state.questionLocked = true;
+  document.querySelectorAll('#ch-interaction-area button, #ch-interaction-area input').forEach(el => {
+    el.disabled = true;
+  });
+}
+
+function getOfficialAnswerSummary(q) {
+  if (q.type === 'mcq' || q.type === 'sign') return q.options[q.answer];
+  if (q.type === 'tf') return q.answer ? 'TRUE' : 'FALSE';
+  if (q.type === 'fill') return q.answers[0];
+  if (q.type === 'drag') return `${q.prefix} ${q.answer}`;
+  if (q.type === 'match') return q.pairs.map(p => `${p.left} → ${p.right}`).join(' | ');
+  return '';
+}
+
+function showLockedFeedback(isCorrect, officialAnswer, explanationText) {
+  const fbBox = document.getElementById('ch-feedback-box');
+  const fbIcon = document.getElementById('fb-icon');
+  const fbTitle = document.getElementById('fb-title');
+  const fbExp = document.getElementById('fb-explanation');
+
+  fbBox.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'bg-rose-100', 'border-rose-500', 'text-rose-950');
+  if (isCorrect) {
+    fbBox.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+    fbIcon.textContent = '🎉';
+    fbTitle.textContent = 'Correct! (Single-Attempt Verified)';
+    fbExp.innerHTML = `${explanationText}`;
+  } else {
+    fbBox.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950');
+    fbIcon.textContent = '❌';
+    fbTitle.textContent = 'Incorrect — Single Attempt Locked (0 XP / 0 Coins)';
+    fbExp.innerHTML = `<span class="underline font-black">Correct Answer:</span> <b>${officialAnswer}</b><br>${explanationText}`;
+  }
+}
+
+/* ============================================================================
+   8. FEEDBACK, REWARDS, HINTS & ISLAND TREASURE CHEST BONUS SPINNER
+   ============================================================================ */
+function handleAnswerResult(isCorrect, explanationText, userAnswerText = '') {
+  stopTimer();
+  lockQuestionInputs();
+
+  const realm = REALMS[state.currentRealmId];
+  const q = realm.questions[state.currentQIndex];
+  const fbBox = document.getElementById('ch-feedback-box');
+  const fbIcon = document.getElementById('fb-icon');
+  const fbTitle = document.getElementById('fb-title');
+  const fbExp = document.getElementById('fb-explanation');
+
+  const firstAttempt = !state.attemptedQuestions[q.id];
+  state.attemptedQuestions[q.id] = {
+    correct: isCorrect,
+    userAnswer: userAnswerText || (isCorrect ? getOfficialAnswerSummary(q) : 'No response recorded')
+  };
+  if (isCorrect) {
+    state.completedQuestions[q.id] = true;
+  }
+
+  fbBox.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'bg-rose-100', 'border-rose-500', 'text-rose-950');
+
+  if (isCorrect) {
+    SoundFX.correct();
+    spawnConfetti();
+    fbBox.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+    fbIcon.textContent = '🎉';
+
+    if (state.mode === 'student' && firstAttempt) {
+      const mult = state.inventory.doublexp > 0 ? 2 : 1;
+      if (state.inventory.doublexp > 0) state.inventory.doublexp--;
+      const earnedCoins = 10 * mult;
+      const earnedXP = 25 * mult;
+      state.coins += earnedCoins;
+      state.xp += earnedXP;
+      fbTitle.textContent = `Correct! +${earnedCoins} 🪙 Coins & +${earnedXP} XP`;
+    } else {
+      fbTitle.textContent = 'Correct Answer!';
+    }
+    fbExp.innerHTML = explanationText;
+  } else {
+    SoundFX.wrong();
+    fbBox.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950');
+    fbIcon.textContent = '❌';
+    fbTitle.textContent = 'Incorrect! No Second Attempt Allowed (0 Points)';
+    fbExp.innerHTML = `<span class="underline font-black">Correct Answer:</span> <b>${getOfficialAnswerSummary(q)}</b><br>${explanationText}`;
+  }
+
+  const doneInRealm = realm.questions.filter(item => state.completedQuestions[item.id]).length;
+  document.getElementById('ch-realm-score').textContent = `${doneInRealm} / ${realm.questions.length}`;
+  updateHUD();
+}
+
+function nextQuestion() {
+  SoundFX.click();
+  const realm = REALMS[state.currentRealmId];
+  if (state.currentQIndex + 1 < realm.questions.length) {
+    state.currentQIndex++;
+    renderQuestion();
+  } else {
+    // Check if all questions on the island have been attempted
+    const allAttempted = realm.questions.every(q => !!state.attemptedQuestions[q.id]);
+    if (allAttempted) {
+      openIslandTreasureChest(realm);
+    } else {
+      closeChallengeScreen();
+    }
+  }
+}
+
+function prevQuestion() {
+  SoundFX.click();
+  if (state.currentQIndex > 0) {
+    state.currentQIndex--;
+    renderQuestion();
+  }
+}
+
+function skipQuestion() {
+  nextQuestion();
+}
+
+function useHint() {
+  if (state.questionLocked) return;
+  const q = REALMS[state.currentRealmId].questions[state.currentQIndex];
+  const banner = document.getElementById('ch-hint-banner');
+  if (!banner.classList.contains('hidden')) return;
+
+  if (state.inventory.hint > 0) {
+    state.inventory.hint--;
+  } else if (state.coins >= 15) {
+    state.coins -= 15;
+  } else {
+    SoundFX.wrong();
+    return;
+  }
+
+  SoundFX.coin();
+  document.getElementById('ch-hint-text').textContent = q.hint;
+  banner.classList.remove('hidden');
+  updateHUD();
+}
+
+function useDoubleXPItem() {
+  if (state.questionLocked) return;
+  const q = REALMS[state.currentRealmId].questions[state.currentQIndex];
+  // Spyglass 50/50 removes 2 wrong choices on MCQ/Sign questions
+  if (state.inventory.spyglass <= 0 || (q.type !== 'mcq' && q.type !== 'sign')) {
+    SoundFX.wrong();
+    return;
+  }
+  const btns = Array.from(document.querySelectorAll('#ch-interaction-area button'));
+  const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.answer && !btns[i].disabled);
+  if (wrongIndices.length < 2) return;
+
+  SoundFX.coin();
+  state.inventory.spyglass--;
+  wrongIndices.sort(() => Math.random() - 0.5).slice(0, 2).forEach(idx => {
+    btns[idx].disabled = true;
+    btns[idx].classList.add('opacity-35', 'line-through');
+  });
+  updateHUD();
+}
+
+/* --- Island Treasure Chest Bonus Spinner Wheel --- */
+const WHEEL_PRIZES = [
+  { label: '+100 XP', xp: 100, coins: 0, color: '#0ea5e9' },
+  { label: '+150 XP & +30🪙', xp: 150, coins: 30, color: '#10b981' },
+  { label: '+200 XP', xp: 200, coins: 0, color: '#8b5cf6' },
+  { label: '+250 XP & +50🪙', xp: 250, coins: 50, color: '#f59e0b' },
+  { label: '+300 GRAND XP!', xp: 300, coins: 40, color: '#ef4444' },
+  { label: '+120 XP & +60🪙', xp: 120, coins: 60, color: '#14b8a6' }
+];
+
+function drawTreasureWheel(angleRad = 0) {
+  const canvas = document.getElementById('treasure-wheel-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const radius = cx - 8;
+  const sliceAngle = (2 * Math.PI) / WHEEL_PRIZES.length;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  WHEEL_PRIZES.forEach((seg, i) => {
+    const start = angleRad + i * sliceAngle;
+    const end = start + sliceAngle;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, start, end);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fef3c7';
+    ctx.stroke();
+
+    // Label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + sliceAngle / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px Nunito, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(seg.label, radius - 14, 5);
+    ctx.restore();
+  });
+}
+
+function openIslandTreasureChest(realm) {
+  state.badgesEarned[realm.id] = true;
+  if (realm.id + 1 < REALMS.length) {
+    state.unlockedRealms[realm.id + 1] = true;
+  }
+
+  const correctCount = realm.questions.filter(q => state.completedQuestions[q.id]).length;
+  document.getElementById('chest-title').textContent = `${realm.icon} ${realm.name} Completed!`;
+  document.getElementById('chest-island-score').textContent = `${correctCount}/${realm.questions.length} Correct`;
+  document.getElementById('chest-badge-name').textContent = `${realm.icon} ${realm.badge}`;
+
+  const alreadySpun = !!state.chestSpunRealms[realm.id];
+  const spinCenterBtn = document.getElementById('btn-spin-wheel');
+  const spinActionBtn = document.getElementById('btn-spin-action');
+  const continueBtn = document.getElementById('btn-chest-continue');
+
+  if (alreadySpun) {
+    document.getElementById('chest-spin-result').textContent = 'Claimed!';
+    spinCenterBtn.disabled = true;
+    spinActionBtn.classList.add('hidden');
+    continueBtn.classList.remove('hidden');
+  } else {
+    document.getElementById('chest-spin-result').textContent = 'Ready to Spin!';
+    spinCenterBtn.disabled = false;
+    spinActionBtn.disabled = false;
+    spinActionBtn.classList.remove('hidden');
+    continueBtn.classList.add('hidden');
+  }
+
+  SoundFX.chest();
+  drawTreasureWheel(state.wheelAngle);
+  document.getElementById('modal-chest').classList.remove('hidden');
+  updateHUD();
+}
+
+function spinTreasureWheel() {
+  const realm = REALMS[state.currentRealmId];
+  if (state.wheelSpinning || state.chestSpunRealms[realm.id]) return;
+
+  state.wheelSpinning = true;
+  document.getElementById('btn-spin-wheel').disabled = true;
+  document.getElementById('btn-spin-action').disabled = true;
+
+  const sliceAngle = (2 * Math.PI) / WHEEL_PRIZES.length;
+  const targetIndex = Math.floor(Math.random() * WHEEL_PRIZES.length);
+  // Pointer is at top (-Math.PI / 2). Align targetIndex center to -Math.PI / 2:
+  const targetCenterOffset = targetIndex * sliceAngle + sliceAngle / 2;
+  const extraSpins = (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+  const startAngle = state.wheelAngle;
+  const finalAngle = extraSpins + (-Math.PI / 2 - targetCenterOffset);
+  const duration = 3600;
+  const startTime = performance.now();
+  let lastTickSlice = -1;
+
+  function animateSpin(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(1, elapsed / duration);
+    // Cubic ease-out
+    const easeOut = 1 - Math.pow(1 - t, 3);
+    state.wheelAngle = startAngle + (finalAngle - startAngle) * easeOut;
+    drawTreasureWheel(state.wheelAngle);
+
+    const currentSlice = Math.floor(((state.wheelAngle % (2 * Math.PI)) + 2 * Math.PI) / sliceAngle);
+    if (currentSlice !== lastTickSlice) {
+      lastTickSlice = currentSlice;
+      SoundFX.tick();
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(animateSpin);
+    } else {
+      state.wheelSpinning = false;
+      state.chestSpunRealms[realm.id] = true;
+      const prize = WHEEL_PRIZES[targetIndex];
+
+      if (state.mode === 'student') {
+        state.xp += prize.xp;
+        state.coins += prize.coins;
+      } else {
+        // In Teacher TV mode, award bonus points to leading or both teams
+        adjustTeamScore('A', Math.round(prize.xp / 10));
+        adjustTeamScore('B', Math.round(prize.xp / 10));
+      }
+
+      SoundFX.chest();
+      spawnConfetti();
+      document.getElementById('chest-spin-result').textContent = `🎉 ${prize.label}`;
+      document.getElementById('btn-spin-action').classList.add('hidden');
+      document.getElementById('btn-chest-continue').classList.remove('hidden');
+      updateHUD();
+    }
+  }
+
+  requestAnimationFrame(animateSpin);
+}
+
+function closeChestModal() {
+  SoundFX.click();
+  document.getElementById('modal-chest').classList.add('hidden');
+  closeChallengeScreen();
+
+  if (areAllExpeditionQuestionsCompleted()) {
+    setTimeout(() => {
+      openFinalSummaryModal();
+    }, 280);
+  }
+}
+
+function areAllExpeditionQuestionsCompleted() {
+  return REALMS.every(r => r.questions.every(q => !!state.attemptedQuestions[q.id]));
+}
+
+function openFinalSummaryModal() {
+  SoundFX.chest();
+  spawnConfetti();
+
+  let totalQuestions = 0;
+  let totalCorrect = 0;
+
+  const breakdownContainer = document.getElementById('final-realm-breakdown');
+  breakdownContainer.innerHTML = '';
+
+  REALMS.forEach(r => {
+    const rTotal = r.questions.length;
+    const rCorrect = r.questions.filter(q => state.completedQuestions[q.id]).length;
+    const rPct = rTotal > 0 ? Math.round((rCorrect / rTotal) * 100) : 0;
+    totalQuestions += rTotal;
+    totalCorrect += rCorrect;
+
+    const card = document.createElement('div');
+    card.className = 'bg-white border-2 border-amber-300 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between';
+    card.innerHTML = `
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-2xl">${r.icon}</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-black ${rPct >= 75 ? 'bg-emerald-100 text-emerald-800' : (rPct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')}">${rPct}%</span>
+        </div>
+        <div class="font-display font-bold text-slate-900 text-sm leading-snug">${r.shortName}</div>
+        <div class="text-xs font-extrabold text-slate-600 mt-1">${rCorrect} / ${rTotal} Correct</div>
+      </div>
+      <div class="mt-2.5 w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div class="h-full bg-gradient-to-r ${r.color}" style="width: ${rPct}%"></div>
+      </div>
+    `;
+    breakdownContainer.appendChild(card);
+  });
+
+  const overallPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+  document.getElementById('final-total-correct').textContent = `${totalCorrect} / ${totalQuestions}`;
+  document.getElementById('final-accuracy-pct').textContent = `${overallPct}%`;
+  document.getElementById('final-total-xp').textContent = `${state.xp} XP`;
+  document.getElementById('final-total-coins').textContent = `${state.coins} 🪙`;
+
+  let rankTitle = '🧭 Apprentice Explorer';
+  let rankSub = 'Great effort completing the voyage! Review your missed questions below to level up.';
+  if (overallPct >= 90) {
+    rankTitle = '👑 Grand Treasure Admiral';
+    rankSub = 'Legendary mastery across all 5 Grade 8 Grammar realms!';
+  } else if (overallPct >= 75) {
+    rankTitle = '⚓ Master Navigator';
+    rankSub = 'Impressive command of Grade 8 English grammar and vocabulary!';
+  } else if (overallPct >= 50) {
+    rankTitle = '🏴‍☠️ Skilled Buccaneer';
+    rankSub = 'Solid expedition performance! Inspect the missed challenges to sharpen your skills.';
+  }
+  document.getElementById('final-rank-title').textContent = rankTitle;
+  document.getElementById('final-rank-subtitle').textContent = rankSub;
+
+  const totalMissed = totalQuestions - totalCorrect;
+  document.getElementById('count-filter-all').textContent = totalQuestions;
+  document.getElementById('count-filter-correct').textContent = totalCorrect;
+  document.getElementById('count-filter-missed').textContent = totalMissed;
+
+  setFinalReviewFilter(state.finalSummaryFilter || 'all');
+  document.getElementById('modal-final-summary').classList.remove('hidden');
+}
+
+function closeFinalSummaryModal() {
+  SoundFX.click();
+  document.getElementById('modal-final-summary').classList.add('hidden');
+}
+
+function setFinalReviewFilter(filter) {
+  state.finalSummaryFilter = filter;
+  const activeClasses = {
+    all: 'px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-900 text-white transition',
+    correct: 'px-3 py-1.5 rounded-xl font-extrabold text-xs bg-emerald-600 text-white transition',
+    missed: 'px-3 py-1.5 rounded-xl font-extrabold text-xs bg-rose-600 text-white transition'
+  };
+  const inactiveClasses = {
+    all: 'px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-200 text-slate-800 hover:bg-slate-300 transition',
+    correct: 'px-3 py-1.5 rounded-xl font-extrabold text-xs bg-emerald-100 text-emerald-900 hover:bg-emerald-200 transition',
+    missed: 'px-3 py-1.5 rounded-xl font-extrabold text-xs bg-rose-100 text-rose-900 hover:bg-rose-200 transition'
+  };
+
+  ['all', 'correct', 'missed'].forEach(key => {
+    const btn = document.getElementById(`filter-btn-${key}`);
+    if (btn) btn.className = (key === filter) ? activeClasses[key] : inactiveClasses[key];
+  });
+
+  const listEl = document.getElementById('final-question-review-list');
+  listEl.innerHTML = '';
+
+  let renderedCount = 0;
+  REALMS.forEach(r => {
+    r.questions.forEach((q, idx) => {
+      const attempt = state.attemptedQuestions[q.id];
+      const isCorrect = !!(attempt && attempt.correct);
+      if (filter === 'correct' && !isCorrect) return;
+      if (filter === 'missed' && isCorrect) return;
+
+      renderedCount++;
+      const studentAns = attempt ? attempt.userAnswer : 'Not Attempted';
+      const officialAns = getOfficialAnswerSummary(q);
+
+      const item = document.createElement('div');
+      item.className = `rounded-2xl p-3.5 border-2 ${isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}`;
+      item.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300">
+            ${r.icon} ${r.shortName} • Q${idx + 1}
+          </span>
+          <span class="text-xs font-black ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+            ${isCorrect ? '✅ CORRECT' : '❌ INCORRECT'}
+          </span>
+        </div>
+        <div class="font-bold text-slate-900 text-sm mb-1.5">${q.q.replace(/\n/g, ' ')}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-1.5">
+          <div class="px-2.5 py-1.5 rounded-xl ${isCorrect ? 'bg-emerald-100 text-emerald-950' : 'bg-rose-100 text-rose-950'}">
+            <span class="font-extrabold">Your Answer:</span> ${studentAns}
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-900">
+            <span class="font-extrabold text-emerald-700">Official Answer:</span> ${officialAns}
+          </div>
+        </div>
+        <div class="text-xs text-slate-700 font-semibold">💡 ${q.explain}</div>
+      `;
+      listEl.appendChild(item);
+    });
+  });
+
+  if (renderedCount === 0) {
+    listEl.innerHTML = `<div class="text-center py-8 text-slate-500 font-bold text-sm">No questions match this filter category.</div>`;
+  }
+}
+
+function resetExpeditionProgress() {
+  SoundFX.click();
+  state.coins = 100;
+  state.xp = 0;
+  state.inventory = { spyglass: 1, hint: 2, doublexp: 0 };
+  state.unlockedRealms = state.mode === 'teacher'
+    ? [true, true, true, true, true]
+    : [true, false, false, false, false];
+  state.attemptedQuestions = {};
+  state.completedQuestions = {};
+  state.badgesEarned = {};
+  state.chestSpunRealms = {};
+  state.finalSummaryFilter = 'all';
+  state.currentRealmId = 0;
+  state.currentQIndex = 0;
+  state.teamScores = { A: 0, B: 0 };
+
+  document.getElementById('team-a-score').textContent = '0';
+  document.getElementById('team-b-score').textContent = '0';
+  document.getElementById('modal-final-summary').classList.add('hidden');
+  document.getElementById('screen-challenge').classList.add('hidden');
+
+  const avatar = document.getElementById('explorer-avatar');
+  avatar.style.left = REALMS[0].pos.x + '%';
+  avatar.style.top = REALMS[0].pos.y + '%';
+
+  renderMap();
+  updateHUD();
+}
+
+/* ============================================================================
+   9. SHOP, BADGES & TEACHER TV CONTROLS
+   ============================================================================ */
+function updateHUD() {
+  document.getElementById('stat-coins').textContent = state.coins;
+  document.getElementById('stat-xp').textContent = state.xp + ' XP';
+  document.getElementById('inv-xp-count').textContent = state.inventory.spyglass;
+  document.getElementById('hint-cost-label').textContent = state.inventory.hint > 0 ? `${state.inventory.hint} Left` : '15🪙';
+
+  const badgeCount = Object.keys(state.badgesEarned).length;
+  document.getElementById('badge-count').textContent = `${badgeCount}/${REALMS.length}`;
+
+  const allDone = areAllExpeditionQuestionsCompleted();
+  const studentSummaryBtn = document.getElementById('btn-hud-final-summary');
+  const teacherSummaryBtn = document.getElementById('btn-teacher-final-summary');
+  if (allDone) {
+    studentSummaryBtn.classList.remove('hidden');
+    studentSummaryBtn.classList.add('flex');
+    teacherSummaryBtn.classList.remove('hidden');
+    teacherSummaryBtn.classList.add('flex');
+  } else {
+    studentSummaryBtn.classList.add('hidden');
+    studentSummaryBtn.classList.remove('flex');
+    teacherSummaryBtn.classList.add('hidden');
+    teacherSummaryBtn.classList.remove('flex');
+  }
+}
+
+function openShopModal() {
+  SoundFX.click();
+  document.getElementById('shop-coins').textContent = state.coins;
+  document.getElementById('shop-spyglass-qty').textContent = state.inventory.spyglass;
+  document.getElementById('shop-hint-qty').textContent = state.inventory.hint;
+  document.getElementById('shop-xp-qty').textContent = state.inventory.doublexp;
+
+  const grid = document.getElementById('badges-grid');
+  grid.innerHTML = REALMS.map(r => {
+    const owned = !!state.badgesEarned[r.id];
+    return `
+      <div class="rounded-2xl p-3 border-2 ${owned ? 'bg-amber-100 border-amber-400' : 'bg-slate-200/70 border-slate-300 opacity-60'} flex items-center gap-3">
+        <span class="text-3xl">${owned ? r.icon : '🔒'}</span>
+        <div>
+          <div class="font-extrabold text-slate-900 text-sm">${r.badge}</div>
+          <div class="text-xs text-slate-600">${r.shortName}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('modal-shop').classList.remove('hidden');
+}
+
+function closeShopModal() {
+  SoundFX.click();
+  document.getElementById('modal-shop').classList.add('hidden');
+}
+
+function buyItem(type, cost) {
+  if (state.coins < cost) {
+    SoundFX.wrong();
+    return;
+  }
+  SoundFX.coin();
+  state.coins -= cost;
+  if (type === 'spyglass') state.inventory.spyglass++;
+  if (type === 'hint') state.inventory.hint += 3;
+  if (type === 'doublexp') state.inventory.doublexp += 5;
+  updateHUD();
+  openShopModal();
+}
+
+/* --- Teacher TV Functions --- */
+function adjustTeamScore(team, delta) {
+  SoundFX.coin();
+  state.teamScores[team] = Math.max(0, state.teamScores[team] + delta);
+  document.getElementById('team-a-score').textContent = state.teamScores.A;
+  document.getElementById('team-b-score').textContent = state.teamScores.B;
+}
+
+function teacherAwardPoint(team) {
+  adjustTeamScore(team, 10);
+  spawnConfetti();
+}
+
+function teacherRevealAnswer() {
+  const q = REALMS[state.currentRealmId].questions[state.currentQIndex];
+  let ansText = '';
+  if (q.type === 'mcq' || q.type === 'sign') {
+    ansText = q.options[q.answer];
+    const btns = document.querySelectorAll('#ch-interaction-area button');
+    if (btns[q.answer]) {
+      btns[q.answer].classList.add('bg-emerald-500', 'text-white', 'border-emerald-700');
+    }
+  } else if (q.type === 'tf') {
+    ansText = q.answer ? 'TRUE' : 'FALSE';
+  } else if (q.type === 'fill') {
+    ansText = q.answers.join(' / ');
+  } else if (q.type === 'drag') {
+    ansText = `${q.prefix} ${q.answer}`;
+  } else if (q.type === 'match') {
+    ansText = q.pairs.map(p => `${p.left} = ${p.right}`).join(' | ');
+  }
+  handleAnswerResult(true, `OFFICIAL ANSWER: ${ansText} — ${q.explain}`);
+}
+
+function startTimer(sec) {
+  stopTimer();
+  state.timerSeconds = sec;
+  const disp = document.getElementById('timer-display');
+  disp.textContent = sec + 's';
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    disp.textContent = state.timerSeconds + 's';
+    if (state.timerSeconds <= 0) {
+      stopTimer();
+      SoundFX.wrong();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function openTeacherNavigator() {
+  SoundFX.click();
+  const list = document.getElementById('teacher-nav-list');
+  list.innerHTML = REALMS.map((r, rIdx) => `
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+      <div class="font-display font-bold text-lg text-amber-300 mb-2">${r.icon} ${r.name} (${r.questions.length} Qs)</div>
+      <div class="flex flex-wrap gap-1.5">
+        ${r.questions.map((q, qIdx) => `
+          <button onclick="jumpToQuestion(${rIdx}, ${qIdx})"
+            class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${state.completedQuestions[q.id] ? 'bg-emerald-600 text-white' : 'bg-slate-700 hover:bg-purple-600 text-slate-200'}">
+            Q${qIdx + 1}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('modal-teacher-nav').classList.remove('hidden');
+}
+
+function closeTeacherNavigator() {
+  SoundFX.click();
+  document.getElementById('modal-teacher-nav').classList.add('hidden');
+}
+
+function jumpToQuestion(rIdx, qIdx) {
+  closeTeacherNavigator();
+  openRealm(rIdx, qIdx);
+}
+
+/* ============================================================================
+   10. PARTICLE CONFETTI & OFFLINE HTML EXPORTER
+   ============================================================================ */
+function spawnConfetti() {
+  const stage = document.getElementById('app-stage');
+  const colors = ['#facc15', '#34d399', '#38bdf8', '#f43f5e', '#a855f7'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = '50%';
+    p.style.top = '45%';
+    p.style.backgroundColor = colors[i % colors.length];
+    p.style.setProperty('--dx', (Math.random() - 0.5) * 650 + 'px');
+    p.style.setProperty('--dy', (Math.random() - 0.5) * 450 + 'px');
+    stage.appendChild(p);
+    setTimeout(() => p.remove(), 1850);
+  }
+}
+
+function downloadOfflineHTML() {
+  SoundFX.click();
+  const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'The_Knowledge_Treasure_Hunt_Grade8.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Initial Render on Load
+window.onload = () => {
+  renderMap();
+  updateHUD();
+};
+</script>
+</body>
+</html>
